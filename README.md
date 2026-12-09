@@ -2,12 +2,19 @@
 
 **Turn community donations into accountable, feasible deliveries.**
 
-TechArenaX Vibe Coding Challenge — Season 01  
-Theme: **Connect Communities** · Category: **Community Support & Collaboration**
+TechArenaX Vibe Coding Challenge, Season 01 · Theme: **Connect Communities** · Category: **Community Support & Collaboration**
 
-SupplyRelay is a working browser-based prototype for neighborhood mutual-aid groups, food-distribution volunteers, and small community organizations. It helps a coordinator make a distribution plan when several requests compete for limited supplies and transport.
+![The SupplyRelay Distribution plan page showing 126 of 128 critical units assigned under the urgency-first policy, with the recipients still waiting and why.](dist/workspace-preview.webp)
 
-**Try it in about a minute:** open the [allocation workspace](https://kniggukniggu-droid.github.io/supplyrelay/workspace.html) and follow the five steps in the guide at the top of the page. The [landing page](https://kniggukniggu-droid.github.io/supplyrelay/) shows the same scenario as a short scroll story. All data is fictional and nothing leaves your browser.
+SupplyRelay is a working browser-based prototype for neighborhood mutual-aid groups, food-distribution volunteers, and small community organizations. It helps a coordinator make a distribution plan when several requests compete for limited supplies and transport. It is decision support: every number comes from fictional sample data, nothing is sent anywhere, and a person still has to verify real availability, safe transport and delivery.
+
+## Try it in three steps
+
+1. Open the [allocation workspace](https://kniggukniggu-droid.github.io/supplyrelay/workspace.html). It starts on the sample plan: 180 stock units, 279 requested units, 5 vehicles.
+2. Switch between **Urgency first** and **First come first served**. Critical demand covered goes from 126 of 128 to 36 of 128. Open **see why** to read the reason each request is still waiting.
+3. Press **Review & dispatch** to lock the plan, then **Simulate van outage**. Locked lines stay exactly as they were and only open requests are replanned.
+
+The workspace also has a five-step guide at the top of the page. The [landing page](https://kniggukniggu-droid.github.io/supplyrelay/) shows the same scenario as a short scroll story.
 
 ## The problem
 
@@ -28,38 +35,49 @@ This is a real coordination challenge, not a claim of measured harm caused by FC
 - Prints a load sheet for each vehicle, ordered by receiving window. It is not a route.
 - Preserves the current demo state locally on one browser/device.
 
-## Technical approach
+## How the allocator decides
 
-The allocator is a deterministic constraint-aware policy, not a machine-learning model. It considers compatible categories and feasible zone, time, and transport combinations before assigning available item units within cargo capacity. It does not silently invent inventory or transport. Urgency-aware ordering prioritizes higher-priority requests; the baseline prioritizes arrival order. Outputs can differ, but neither comparison is a guarantee of globally optimal allocation or fairness.
+The planner is plain deterministic code in [`dist/engine.mjs`](dist/engine.mjs). There is no model, API key or server. Given the same inputs it always returns the same plan.
 
-The recompute workflow treats committed allocations as locked, subtracts their quantities from the remaining planning resources, and reruns the policy for the rest. The app is designed as decision support: a human coordinator still has to verify actual availability, safe transportation, suitability, and delivery.
+1. **Lock what is already committed.** Dispatched and delivered lines are reserved first, so replanning never overwrites them.
+2. **Order the requests.** Urgency first sorts by urgency (critical, high, standard), then by submission time. First come first served sorts by submission time only.
+3. **Find the vehicles that can serve each request.** A vehicle must be active, serve the request's zone (or be a flexible vehicle that serves any zone) and have a shift that overlaps the receiving window.
+4. **Fill item by item.** For each item the planner assigns the most it can: the smaller of the remaining demand, the remaining stock and what fits in the vehicle's remaining cargo units. Local vehicles come before flexible ones, then earlier shift end, then more spare capacity.
+5. **Explain what is left.** Anything unassigned gets a reason: insufficient stock, no compatible active vehicle, vehicle capacity exhausted, or stock and cargo already given to earlier requests.
 
-## Project links
+Different item types are never substituted for each other. The result is a feasible, explainable plan, not a proof of global optimality or fairness.
 
-- Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
+## Architecture
 
-This repository holds build v27. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
+```mermaid
+flowchart LR
+  subgraph Pages
+    L["index.html<br/>landing scroll story"]
+    W["workspace.html<br/>allocation workspace"]
+  end
+  P["photo-story.mjs<br/>camera, fades, Lenis scroll"] --> L
+  U["workspace-v2.mjs<br/>pages, dialogs, rendering"] --> W
+  C["workspace-core.mjs<br/>commit, deliver, cancel, move,<br/>outage, load sheets, CSV, saved state"]
+  E["engine.mjs<br/>validateState, seedState, solve"]
+  U --> C
+  C --> E
+  U --> E
+  P --> E
+```
 
-- Live site (landing and story): https://kniggukniggu-droid.github.io/supplyrelay/
-- Allocation workspace: https://kniggukniggu-droid.github.io/supplyrelay/workspace.html
+Static HTML, CSS and JavaScript only. No framework, database, login or paid service. Saved work lives in `localStorage` on one browser. `photo-story.v11.mjs` is the bundled build of `photo-story.mjs` that the landing page loads (`node scripts/build-film.mjs`).
 
-## Running and demonstrating
+## Run and test
 
-Open the deployed app in a modern browser. For a local preview, from the project directory:
+Node.js 20 or newer for the tests; any modern browser for the app.
 
 ```sh
+npm test        # engine, workspace, operations and edge-case tests
+npm run check   # syntax check of every script
 python -m http.server 8080 --directory dist
 ```
 
-Then go to `http://localhost:8080` for the story or `http://localhost:8080/workspace.html` for the direct app.
-
-1. Open the workspace and read the seeded fictional stock, requests and vehicles on the Distribution plan page.
-2. Switch between **Urgency first** and **First come first served** and compare critical demand covered.
-3. Read **Still waiting** and open **see why** for the requests that did not get everything.
-4. Press **Review & dispatch** to lock the plan, then **Simulate van outage**.
-5. Confirm that locked lines stay as they were, then use **Move load** or **Cancel dispatch** if a load is stranded on the offline van.
-
-**All demonstration records are fictional.** Cargo units are synthetic category-specific units, not individual households, meals, medical doses, weight estimates, or lives changed.
+Then open `http://localhost:8080` for the story or `http://localhost:8080/workspace.html` for the workspace.
 
 ## Reproducible validation
 
@@ -80,6 +98,25 @@ The urgency-aware policy improves critical coverage by 70.3 percentage points in
 - The policy is deliberately inspectable and repeatable, rather than claiming a global optimization guarantee. Actual urgency and eligibility require human verification.
 - Demo comparisons are scenario-bound and should not be presented as established performance or real-world impact.
 
+## Project links
+
+- Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
+
+This repository holds build v27. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
+
+- Live site (landing and story): https://kniggukniggu-droid.github.io/supplyrelay/
+- Allocation workspace: https://kniggukniggu-droid.github.io/supplyrelay/workspace.html
+
+## Assets and provenance
+
+The crate, the three district renders and the workspace screenshot are original generated illustrations of a fictional place, not photographs. Fonts are Noto Serif (SIL OFL 1.1) and Open Sans (Apache 2.0) subsets, and scrolling uses Lenis (MIT). Details and license files are in [`ASSET-PROVENANCE.md`](ASSET-PROVENANCE.md), `dist/fonts/` and `dist/vendor/`. No third-party template, image, video or branding is included.
+
+## License and contributing
+
+The source code is released under the [MIT License](LICENSE). The generated artwork in `dist/film/` and `dist/workspace-preview.webp` is not covered by that license; ask before reusing it.
+
+Contributions are welcome in small, reviewable pieces. Keep the static architecture, run `npm run check` and `npm test` before opening a pull request, and check any change to the interface in a browser at about 1280 and 390 pixels wide. Please do not add real personal data to the sample scenario.
+
 ## AI usage disclosure
 
 ChatGPT, Google Gemini and Claude assisted ideation and implementation during hackathon development. The working app uses a deterministic allocator; it does not need a generative-AI model, API key, or AI service in the runtime workflow.
@@ -96,4 +133,3 @@ No affiliation or endorsement by United Way, FEMA, or any real relief organizati
 
 ## Photorealistic presentation
 The landing uses Lenis 1.3.30 and a continuous camera over the original crate concept image and three reference-guided, transparent architectural renders. Scrolling separates the districts and moves toward the depot, community hub and receiving neighborhood. Mouse movement, drag and accessible tilt buttons provide a subtle photographic depth effect. This is an image-based illustration, not reconstructed 3D geometry or photogrammetry. Pause motion provides a static sequence. Open the separate allocation workspace for the operational application.
-
