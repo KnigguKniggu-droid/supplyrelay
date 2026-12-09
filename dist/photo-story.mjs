@@ -51,14 +51,12 @@ function update(p){
   pins[i].hidden=mobile||p>.12||sx<18||sx>W-130||sy<100||sy>H-110;
   if(!pins[i].hidden)pinPosition(pins[i],sx,sy,isExploded);
  });
- // Each text fade is short, so a reader who stops mid-scroll sees either a readable headline or the camera travelling.
- // A headline waits until the camera has nearly arrived, so it does not sit on top of the photo it is leaving.
- const heroFade=1-ramp(p,.085,.11),explodedFade=ramp(p,.115,.14)*(1-ramp(p,.275,.30));
- const fades=[heroFade,ramp(p,.325,.35)*(1-ramp(p,.485,.51)),ramp(p,.565,.59)*(1-ramp(p,.715,.74)),ramp(p,.825,.85)];
+ // Copy leaves as the camera starts to move and arrives as it settles. A headline never sits half-faded on top of artwork that is sliding under it.
+ const heroFade=1-ramp(p,.085,.11),explodedFade=ramp(p,.165,.195)*(1-ramp(p,.235,.265));
+ const fades=[heroFade,ramp(p,.325,.35)*(1-ramp(p,.458,.482)),ramp(p,.565,.59)*(1-ramp(p,.69,.715)),ramp(p,.825,.85)];
  step=p<.30?0:p<.53?1:p<.765?2:3;
- // The hub and neighborhood headlines sit above the artwork, so they stay up through the camera travel.
- // Their data panels sit where the photo passes, so each panel keeps the shorter fade.
- const textFades=[fades[0],fades[1],ramp(p,.56,.585)*(1-ramp(p,.74,.762)),ramp(p,.768,.79)];
+ // Headlines and panels share the same exit window so the whole column leaves together. The hub headline keeps a slightly later exit than its panel.
+ const textFades=[fades[0],fades[1],ramp(p,.56,.585)*(1-ramp(p,.695,.72)),ramp(p,.768,.79)];
  chapters.forEach((ch,i)=>{const a=textFades[i],panel=ch.querySelector('.data-panel');if(panel){const b=fades[i];panel.style.opacity=b.toFixed(4);panel.classList.toggle('is-away',b<.59);}ch.style.opacity=a.toFixed(4);ch.style.visibility='visible';ch.classList.toggle('is-away',a<.59);ch.style.transform='translate3d(0,'+((1-a)*(i===0?-12:14))+'px,0)';});
  explodedHeading.style.opacity=explodedFade.toFixed(4);explodedHeading.style.transform='translateY('+((1-explodedFade)*12)+'px)';explodedHeading.setAttribute('aria-hidden',String(explodedFade<.59));
  const flowFade=ramp(p,.145,.20)*(1-ramp(p,.235,.29));deliveryFlow.hidden=flowFade<.005;deliveryFlow.style.opacity=flowFade.toFixed(3);deliveryFlow.inert=flowFade<.60;deliveryFlow.setAttribute('aria-hidden',String(flowFade<.60));
@@ -97,7 +95,7 @@ const state=seedState(),plans={priority:solve(state,'priority'),fifo:solve(state
 const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
 const pct=m=>m.criticalRequested?100*m.criticalAllocated/m.criticalRequested:0;
 put('overview-stock',Object.values(state.inventory).reduce((a,b)=>a+b,0));put('overview-demand',p.requested);put('overview-plan',p.allocated);
-put('scene-stock',Object.values(state.inventory).reduce((a,b)=>a+b,0));put('scene-demand',p.requested);put('scene-capacity',p.totalCU);
+put('hero-stock',Object.values(state.inventory).reduce((a,b)=>a+b,0));put('hero-demand',p.requested);put('hero-vehicles',state.vehicles.length);put('scene-stock',Object.values(state.inventory).reduce((a,b)=>a+b,0));put('scene-demand',p.requested);put('scene-capacity',p.totalCU);
 put('film-priority',p.criticalAllocated+' / '+p.criticalRequested);put('film-fifo',f.criticalAllocated+' / '+f.criticalRequested);
 $('film-priority-bar').style.transform='scaleX('+(pct(p)/100)+')';$('film-fifo-bar').style.transform='scaleX('+(pct(f)/100)+')';
 put('film-tradeoff','Urgency first assigns '+(p.criticalAllocated-f.criticalAllocated)+' more critical units (+'+(pct(p)-pct(f)).toFixed(1)+' percentage points), but '+(f.allocated-p.allocated)+' fewer units overall.');
