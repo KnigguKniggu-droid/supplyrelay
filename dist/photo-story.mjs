@@ -58,12 +58,12 @@ function update(p){
   pins[i].hidden=mobile||p>.12||sx<18||sx>W-130||sy<100||sy>H-110;
   if(!pins[i].hidden)pinPosition(pins[i],sx,sy,isExploded);
  });
- // Copy arrives once the camera has nearly settled. It stays while the artwork has not yet reached the text column.
- const heroFade=1-ramp(p,.085,.11),explodedFade=ramp(p,.165,.195)*(1-ramp(p,.275,.30));
- const fades=[heroFade,ramp(p,.325,.35)*(1-ramp(p,.47,.495)),ramp(p,.565,.59)*(1-ramp(p,.715,.74)),ramp(p,.825,.85)];
+ // Copy arrives once the artwork has cleared its column and stays until the artwork reaches it. The exploded headline sits above the artwork, so it holds until the depot copy takes over.
+ const heroFade=1-ramp(p,.09,.105),explodedFade=ramp(p,.105,.13)*(1-ramp(p,.315,.34));
+ const fades=[heroFade,ramp(p,.33,.352)*(1-ramp(p,.47,.495)),ramp(p,.555,.58)*(1-ramp(p,.715,.74)),ramp(p,.825,.85)];
  step=p<.30?0:p<.53?1:p<.765?2:3;
  // The hub headline outlasts its data panel, because the photo passes under the panel first.
- const textFades=[fades[0],fades[1],ramp(p,.56,.585)*(1-ramp(p,.74,.762)),ramp(p,.768,.79)];
+ const textFades=[fades[0],fades[1],ramp(p,.555,.58)*(1-ramp(p,.74,.762)),ramp(p,.768,.79)];
  chapters.forEach((ch,i)=>{const a=textFades[i],panel=ch.querySelector('.data-panel');if(panel){const b=fades[i];panel.style.opacity=b.toFixed(4);panel.classList.toggle('is-away',b<.59);}ch.style.opacity=a.toFixed(4);ch.style.visibility='visible';ch.classList.toggle('is-away',a<.59);ch.style.transform='translate3d(0,'+((1-a)*(i===0?-12:14))+'px,0)';});
  explodedHeading.style.opacity=explodedFade.toFixed(4);explodedHeading.style.transform='translateY('+((1-explodedFade)*12)+'px)';explodedHeading.setAttribute('aria-hidden',String(explodedFade<.59));
  const flowFade=ramp(p,.145,.20)*(1-ramp(p,.235,.29));deliveryFlow.hidden=flowFade<.005;deliveryFlow.style.opacity=flowFade.toFixed(3);deliveryFlow.inert=flowFade<.60;deliveryFlow.setAttribute('aria-hidden',String(flowFade<.60));
