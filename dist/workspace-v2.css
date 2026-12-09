@@ -414,3 +414,12 @@ body{font-synthesis:none}
 
 /* The sticky top bar must not cover a focused control when the browser scrolls it into view. */
 @media (min-width:951px) { html { scroll-padding-block-start:88px } }
+
+/* Phone tables scroll sideways. Keep the row name in view and fit more columns before the first scroll; the clipped next column is the cue. */
+@media (max-width:560px) {
+ .data-table { min-width:520px }
+ .data-table th,.data-table td { padding:10px 12px }
+ .data-table th:first-child,.data-table td:first-child { position:sticky; left:0; z-index:1; box-shadow:1px 0 0 var(--rule) }
+ .data-table td:first-child { background:var(--surface) }
+ .data-table th:first-child { background:var(--paper); z-index:2 }
+}
