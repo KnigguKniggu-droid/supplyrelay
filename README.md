@@ -51,11 +51,11 @@ python -m http.server 8080 --directory dist
 
 Then go to `http://localhost:8080` for the story or `http://localhost:8080/workspace.html` for the direct app.
 
-1. Inspect the seeded fictional inventory, requests, and available transport.
-2. Generate and compare the urgency-aware and FCFS plans.
-3. Inspect each assignment and the requests without complete allocations.
-4. Commit a selected allocation, simulate a disruption, and recompute.
-5. Confirm that committed lines remain stable while pending lines are revised.
+1. Open the workspace and read the seeded fictional stock, requests and vehicles on the Distribution plan page.
+2. Switch between **Urgency first** and **First come first served** and compare critical demand covered.
+3. Read **Still waiting** and open **see why** for the requests that did not get everything.
+4. Press **Review & dispatch** to lock the plan, then **Simulate van outage**.
+5. Confirm that locked lines stay as they were, then use **Move load** or **Cancel dispatch** if a load is stranded on the offline van.
 
 **All demonstration records are fictional.** Cargo units are synthetic category-specific units, not individual households, meals, medical doses, weight estimates, or lives changed.
 
