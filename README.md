@@ -1,0 +1,96 @@
+# SupplyRelay
+
+**Turn community donations into accountable, feasible deliveries.**
+
+TechArenaX Vibe Coding Challenge — Season 01  
+Theme: **Connect Communities** · Category: **Community Support & Collaboration**
+
+SupplyRelay is a working browser-based prototype for neighborhood mutual-aid groups, food-distribution volunteers, and small community organizations. It helps a coordinator make a distribution plan when several requests compete for limited supplies and transport.
+
+## The problem
+
+A donated box is not the same as a successfully delivered box. A volunteer organizer must reconcile what is available, where it can go, when someone can receive it, how it will travel, and which needs are most urgent. A first-come, first-served list can leave a later urgent request behind even when another feasible allocation exists.
+
+This is a real coordination challenge, not a claim of measured harm caused by FCFS. United Way's 2025 national 211 data recorded 19 million referrals for locally available assistance, including 2.5 million for food assistance. FEMA's volunteer and donations guidance also describes the importance of coordinating donated goods and avoiding overwhelmed distribution channels. SupplyRelay explores one small part of that broader problem.
+
+## What the prototype does
+
+- Represents inventory and requests in item quantities by category, with illustrative **cargo unit** weights for transport. Unlike categories cannot be substituted.
+- Builds an urgency-aware, deterministic allocation using available quantity, category, zone, time window, and transport capacity constraints.
+- Compares the allocation with a first-come-first-served baseline operating on the same inputs and constraints. The comparison is a planning illustration, not a real-world trial.
+- Explains unfulfilled requests and supply/transport blockers instead of hiding them. The desktop allocation network draws live connector paths for actual assigned item categories and vehicles; mobile renders the same information in a stacked layout.
+- Recomputes uncommitted allocation lines when a disruption changes the available resources, while protecting already committed lines from automatic reassignment.
+- Preserves the current demo state locally on one browser/device.
+
+## Technical approach
+
+The allocator is a deterministic constraint-aware policy, not a machine-learning model. It considers compatible categories and feasible zone, time, and transport combinations before assigning available item units within cargo capacity. It does not silently invent inventory or transport. Urgency-aware ordering prioritizes higher-priority requests; the baseline prioritizes arrival order. Outputs can differ, but neither comparison is a guarantee of globally optimal allocation or fairness.
+
+The recompute workflow treats committed allocations as locked, subtracts their quantities from the remaining planning resources, and reruns the policy for the rest. The app is designed as decision support: a human coordinator still has to verify actual availability, safe transportation, suitability, and delivery.
+
+## Project links
+
+- Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
+
+The hosted demo below still serves an earlier build (v11). This repository holds the current version. To see the current version, run it locally as described under "Running and demonstrating".
+
+- Photorealistic exploded-view landing and live story: https://supplyrelay-community.kartikeya123.chatgpt.site
+- Direct allocation workspace: https://supplyrelay-community.kartikeya123.chatgpt.site/workspace.html
+- Story page (same content as the landing page): https://supplyrelay-community.kartikeya123.chatgpt.site/demo.html
+- Data network walkthrough: https://supplyrelay-community.kartikeya123.chatgpt.site/network.html
+- Annotated walkthrough video: https://supplyrelay-community.kartikeya123.chatgpt.site/demo.mp4
+
+## Running and demonstrating
+
+Open the deployed app in a modern browser. For a local preview, from the project directory:
+
+```sh
+python -m http.server 8080 --directory dist
+```
+
+Then go to `http://localhost:8080` for the story or `http://localhost:8080/workspace.html` for the direct app.
+
+1. Inspect the seeded fictional inventory, requests, and available transport.
+2. Generate and compare the urgency-aware and FCFS plans.
+3. Inspect each assignment and the requests without complete allocations.
+4. Commit a selected allocation, simulate a disruption, and recompute.
+5. Confirm that committed lines remain stable while pending lines are revised.
+
+**All demonstration records are fictional.** Cargo units are synthetic category-specific units, not individual households, meals, medical doses, weight estimates, or lives changed.
+
+## Reproducible validation
+
+Run `npm test` with Node.js 20+. All 13 tests include 200 randomized scenarios, conservation checks, deterministic output, outages, invalid input, and committed-line preservation.
+
+| Seed metric | Urgency-aware | First come |
+|---|---:|---:|
+| Critical item units assigned | 126/128 (98.4%) | 36/128 (28.1%) |
+| Total item units assigned | 139 | 160 |
+| Cargo units used | 246/246 | 244/246 |
+
+The urgency-aware policy improves critical coverage by 70.3 percentage points in this fictional scenario, but assigns fewer total item units. This is not a field-trial result.
+
+## Scope and limitations
+
+- Single-device, local-browser persistence: no account system, network synchronization, real-time provider integrations, or multi-user messaging.
+- No real personal records, emergency dispatch, navigation, or guaranteed delivery. This is a small-group coordination prototype, not an official response system.
+- The policy is deliberately inspectable and repeatable, rather than claiming a global optimization guarantee. Actual urgency and eligibility require human verification.
+- Demo comparisons are scenario-bound and should not be presented as established performance or real-world impact.
+
+## AI usage disclosure
+
+ChatGPT, Google Gemini and Claude assisted ideation and implementation during hackathon development. The working app uses a deterministic allocator; it does not need a generative-AI model, API key, or AI service in the runtime workflow.
+
+## References
+
+- United Way Worldwide, [2025 211 impact snapshot](https://www.unitedway.org/sites/default/files/2026-03/260310_MC_211%201%20Pager%20General-Accessible.pdf#page=1).
+- United Way of Greater Houston, [2025–26 summary annual report](https://unitedwayhouston.org/wp-content/uploads/2022/10/UnitedWay_2026_Summary-Web-1.pdf#page=4).
+- FEMA, [Volunteer and Donations Management Support Annex](https://www.fema.gov/sites/default/files/2020-07/fema_nrf_support-annex_volunteer.pdf#page=1).
+- FEMA Emergency Management Institute, [The Role of Voluntary Organizations in Emergency Management](https://training.fema.gov/emiweb/is/is288a/is0288a_course-materials_07062021.pdf#page=24).
+- [TechArenaX challenge website](https://techarenaxvcc.vercel.app/) and [Devpost official rules](https://techarenax-vcc-s01.devpost.com/rules).
+
+No affiliation or endorsement by United Way, FEMA, or any real relief organization is implied.
+
+## Photorealistic presentation
+The landing uses Lenis 1.3.30 and a continuous camera over the original crate concept image and three reference-guided, transparent architectural renders. Scrolling separates the districts and moves toward the depot, community hub and receiving neighborhood. Mouse movement, drag and accessible tilt buttons provide a subtle photographic depth effect. This is an image-based illustration, not reconstructed 3D geometry or photogrammetry. Pause motion provides a static sequence. Open the separate allocation workspace for the operational application.
+

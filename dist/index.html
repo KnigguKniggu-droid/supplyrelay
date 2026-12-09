@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-motion="paused" data-view="overview">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e4e1dc">
+<meta name="description" content="Turn limited community supplies into feasible delivery plans. Compare policies, inspect allocations, and adapt to disruptions.">
+<title>SupplyRelay — From donation to delivery</title>
+<style>html,body{margin:0;background:#e4e1dc}</style>
+<link rel="preload" href="./film/aerial.webp" as="image">
+<link rel="preload" href="./film/depot-exploded.webp?v=8" as="image">
+<link rel="preload" href="./film/hub-exploded.webp?v=8" as="image">
+<link rel="preload" href="./film/homes-exploded.webp?v=8" as="image">
+<link rel="modulepreload" href="./photo-story.v11.mjs?v=11">
+<link rel="stylesheet" href="./fonts/relay-type.css?v=11"><link rel="stylesheet" href="./photo-story.css?v=11">
+</head>
+<body>
+<header class="site-nav">
+  <a class="wordmark" href="#opening" aria-label="SupplyRelay, home"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 13l15-8 15 8-15 8-15-8Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m3 21 15 8 15-8M18 21v8M10 9l15 8M26 9l-15 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>SupplyRelay</a>
+  <nav aria-label="Story chapters"><a href="#constraints">Supply depot</a><a href="#comparison">Community hub</a><a href="#resilience">Neighborhood</a></nav>
+  <div class="nav-actions"><button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" title="Pause story motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Pause motion</span></button><a class="nav-cta" href="./workspace.html?v=12">Open workspace </a></div>
+</header>
+<main>
+<section id="story" class="story" aria-label="From donation to delivery">
+  <div class="chapter-markers" aria-hidden="true"><i id="opening"></i><i id="exploded"></i><i id="constraints"></i><i id="comparison"></i><i id="resilience"></i></div>
+  <div class="stage">
+    <div class="photo-stage" id="photo-stage" aria-label="Photographic exploded view of the relief distribution district">
+      <div class="photo-world" id="photo-world">
+        <img class="reference-photo" id="reference-photo" src="./film/aerial.webp" width="1672" height="941" alt="Photoreal miniature relief neighborhood in an open timber crate" fetchpriority="high">
+        <div class="photo-module" data-module="depot"><img src="./film/depot-exploded.webp?v=8" alt="Photoreal warehouse with three loading bays, stock pallets, and a delivery van" decoding="async"></div>
+        <div class="photo-module" data-module="hub"><img src="./film/hub-exploded.webp?v=8" alt="Photoreal timber and glass community hall, entrance steps and landscaping" decoding="async"></div>
+        <div class="photo-module" data-module="homes"><img src="./film/homes-exploded.webp?v=8" alt="Photoreal terraced houses, gardens, road and delivery van" decoding="async"></div>
+      </div>
+    </div>
+    <article class="chapter chapter-opening" data-step="0">
+      <div class="hero-heading"><h1>Match supplies to urgent needs.</h1><p>Plan community deliveries with the stock and vehicles you have.</p></div>
+      <img class="chapter-still hero-still" src="./film/aerial.webp" alt="Miniature supply depot, community hub and homes inside an open timber crate" width="1672" height="941">
+      <div class="hero-foot"><a class="scroll-cue" href="#exploded">Explore the distribution plan</a></div>
+      <span class="photo-note">Illustration of a sample distribution district</span>
+    </article>
+    <div id="exploded-heading" class="exploded-heading" aria-hidden="false">
+      <h2>From stock to doorstep.</h2><span>One plan connects donated supplies, urgent requests and available transport.</span>
+    </div>
+    <div class="static-overview" aria-hidden="true">
+      <img src="./film/depot-exploded.webp?v=8" alt="" width="1672" height="941">
+      <img src="./film/hub-exploded.webp?v=8" alt="" width="1672" height="941">
+      <img src="./film/homes-exploded.webp?v=8" alt="" width="1672" height="941">
+    </div>
+    <div class="delivery-flow" id="delivery-flow" aria-label="Explore the distribution workflow">
+      <div class="flow-steps">
+        <button type="button" class="delivery-step" data-target="1"><span class="delivery-stage">Supply depot</span><strong id="overview-stock">180</strong><span class="delivery-metric">units available</span><span class="delivery-task">Check stock &amp; fleet</span></button>
+        <button type="button" class="delivery-step" data-target="2"><span class="delivery-stage">Community hub</span><strong id="overview-demand">279</strong><span class="delivery-metric">units requested</span><span class="delivery-task">Prioritize requests</span></button>
+        <button type="button" class="delivery-step" data-target="3"><span class="delivery-stage">Receiving neighborhood</span><strong id="overview-plan">139</strong><span class="delivery-metric">units assigned</span><span class="delivery-task">Dispatch &amp; adapt</span></button>
+      </div>
+      <div class="flow-caption"><span>Saturday Hub (sample scenario)</span><span>Urgency-first plan, not actual deliveries</span></div>
+    </div>
+    <div class="photo-hotspots" id="photo-hotspots" aria-label="Explore locations">
+      <button class="photo-pin" type="button" data-target="1"><i></i><span>Supply depot</span></button>
+      <button class="photo-pin" type="button" data-target="2"><i></i><span>Community hub</span></button>
+      <button class="photo-pin" type="button" data-target="3"><i></i><span>Receiving neighborhood</span></button>
+    </div>
+    <div class="photo-tilt" id="photo-tilt" hidden>
+      <div class="tilt-heading"><span id="tilt-name">Adjust view</span></div>
+      <div class="tilt-actions" role="group" aria-label="Adjust photographic perspective"><button type="button" data-tilt="-1" aria-label="Tilt view left">←</button><button type="button" data-tilt="0" aria-label="Reset perspective">Reset</button><button type="button" data-tilt="1" aria-label="Tilt view right">→</button></div>
+      <small>Drag the image or use the controls.</small>
+    </div>
+    <div id="photo-status" class="photo-status" hidden>South Van offline</div>
+    <article class="chapter chapter-constraints" data-step="1"><img class="chapter-still" src="./film/depot-exploded.webp?v=8" alt="Supply depot with inventory and transport" width="1672" height="941">
+      <div class="chapter-copy">
+        <span class="chapter-number">Supply depot</span>
+        <h2>Check stock and transport.</h2>
+        <p>Match donated stock and available vehicle capacity to receiving windows.</p>
+        <div class="story-statline"><div><b id="scene-request-count">10</b><span>requests</span></div><div><b id="scene-item-count">4</b><span>item categories</span></div><div><b id="scene-vehicle-count">5</b><span>vehicles</span></div></div>
+      <a class="simple-link" href="./workspace.html?v=12#resources">Open fleet &amp; inventory</a></div>
+
+    </article>
+    <article class="chapter chapter-comparison" data-step="2"><img class="chapter-still" src="./film/hub-exploded.webp?v=8" alt="Community hub with receiving area" width="1672" height="941">
+      <div class="chapter-copy comparison-copy">
+        <span class="chapter-number">Community hub</span>
+        <h2>Serve critical requests first.</h2>
+        <p>Compare two allocation policies against the same stock and fleet.</p><a class="simple-link" href="./workspace.html?v=12#requests">Open community requests</a>
+      </div>
+      <div class="data-panel policy-panel">
+        <div class="panel-top"><span>Critical item coverage</span><span class="sample-label">Sample plan</span></div>
+        <div class="large-value" aria-live="polite"><strong id="film-coverage">98.4</strong><span>%</span></div>
+        <p id="film-coverage-caption" class="panel-caption">126 of 128 critical units assigned</p>
+        <div class="policy-switch" role="group" aria-label="Choose allocation policy"><button type="button" data-policy="priority" aria-pressed="true">Urgency first</button><button type="button" data-policy="fifo" aria-pressed="false">First come</button></div>
+        <div class="result-row"><span>Urgency first</span><b id="film-priority">126 / 128</b></div><div class="result-track"><i id="film-priority-bar"></i></div>
+        <div class="result-row"><span>First come</span><b id="film-fifo">36 / 128</b></div><div class="result-track secondary"><i id="film-fifo-bar"></i></div>
+        <p class="tradeoff" id="film-tradeoff">Urgency-first covers more critical needs, but assigns fewer total items.</p>
+      </div>
+    </article>
+    <article class="chapter chapter-outage" data-step="3"><img class="chapter-still" src="./film/homes-exploded.webp?v=8" alt="Receiving neighborhood and delivery van" width="1672" height="941">
+      <div class="chapter-copy">
+        <span class="chapter-number">Receiving neighborhood</span>
+        <h2>Replan when a van fails.</h2>
+        <p>Take South Van offline. Committed deliveries stay locked.</p>
+        <a class="simple-link" href="./workspace.html?v=12#dispatch">Open dispatch log </a>
+      </div>
+      <div class="data-panel outage-panel">
+        <div class="panel-top"><span>South Van</span><span id="film-van-status" class="vehicle-status">Available</span></div>
+        <div class="large-value" aria-live="polite"><strong id="film-outage">126</strong><span>/ 128</span></div>
+        <p class="panel-caption">Critical units assigned</p>
+        <div class="locked-row"><div><b id="film-locked">34 units committed</b><small id="film-outage-detail">Held fixed during replanning.</small></div></div>
+        <button class="outage-action" type="button" id="film-outage-button" aria-pressed="false">Take South Van offline</button>
+        <p class="tradeoff">This calculates a new constrained plan. It does not book a real vehicle or confirm delivery.</p>
+      </div>
+    </article>
+    <div class="story-progress" aria-hidden="true"><span id="story-index">01</span><div><i id="story-progress-bar"></i></div><span>04</span></div>
+  </div>
+</section>
+<section class="ending" id="features">
+  <div class="ending-top"><div><h2>Build a feasible distribution plan.</h2><p>Review the requests, stock and fleet. Inspect each assignment before committing a dispatch.</p><a class="solid-cta" href="./workspace.html?v=12">Open allocation workspace </a></div></div>
+  <div class="evidence-line"><div><strong>19 million</strong><span>U.S. 211 community service referrals in 2025</span></div><p>Coordinating access to community resources is a widespread challenge. This national figure is context, not an outcome measured by SupplyRelay. <a href="https://www.unitedway.org/news/211-helpline-data-reveals-most-pressing-us-community-needs-0">United Way source</a></p></div>
+  <div class="feature-list">
+    <div><h3>Inspect each allocation</h3><p>See the item, recipient, transport and constraints behind the assignment.</p></div>
+    <div><h3>Replan without erasing work</h3><p>Adjust requests, stock or available vehicles while preserving committed dispatches.</p></div>
+    <div><h3>Carry the audit record forward</h3><p>Export the allocation and its reasons as a CSV. Keep planned, dispatched and delivered items distinct.</p></div>
+  </div>
+  <div class="closing-links"><a href="./network.html">Interactive network presentation</a><a href="./demo.mp4">Annotated demo video</a><a href="./source.zip?v=12">Download source</a></div>
+</section>
+</main>
+<footer class="site-footer"><div><b>SupplyRelay</b><p>TechArenaX Vibe Coding Challenge, Season 01</p></div><p>All data and imagery are illustrative. No real dispatches or verified deliveries. Built with ChatGPT, Google Gemini and Claude; the allocator is deterministic.</p></footer>
+<script type="module" src="./photo-story.v11.mjs?v=11"></script>
+</body>
+</html>

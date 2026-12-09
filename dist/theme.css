@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light;
+  --ink: #172530;
+  --muted: #566672;
+  --paper: #f3f6f8;
+  --surface: #fff;
+  --line: #d0dbe2;
+  --rule: #e2e8ec;
+  --nav: #142733;
+  --nav-text: #bdcbd4;
+  --nav-active: #274653;
+  --accent: #006f79;
+  --accent-hover: #005963;
+  --accent-wash: #e7f4f5;
+  --accent-light: #9fe0df;
+  --danger: #ab2d35;
+  --danger-wash: #fff0f0;
+  --amber: #835717;
+  --amber-wash: #fff3de;
+  --good: #1c6848;
+  --good-wash: #e8f4ed;
+  --track: #e3e9ed;
+  --edge: #80a9b4;
+  --overlay: rgba(15, 32, 44, .54);
+  --focus: #007d89;
+  --font:var(--body, sans-serif);
+  --radius: 4px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+}
+
+/* SupplyRelay's visual continuity: graphite-green, warm paper, brass only as a navigational accent. */
+:root {
+  --ink:#203539;
+  --muted:#52615f;
+  --paper:#f0efea;
+  --surface:#fcfbf7;
+  --line:#cdd2ca;
+  --rule:#e2e4dc;
+  --nav:#203637;
+  --nav-text:#c0ceca;
+  --nav-active:#344e4c;
+  --accent:#2f5750;
+  --accent-hover:#22423d;
+  --accent-wash:#e5ede5;
+  --accent-light:#c0d4b9;
+  --track:#e2e6de;
+  --edge:#9baea4;
+  --focus:#447a67;
+  --radius:3px;
+}

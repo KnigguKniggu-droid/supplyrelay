@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142733">
+<meta name="description" content="SupplyRelay is an explainable allocation workbench for neighborhood essentials drives.">
+<title>SupplyRelay · Community logistics</title>
+<link rel="stylesheet" href="./theme.css?v=12">
+<link rel="stylesheet" href="./fonts/relay-type.css?v=12">
+<link rel="stylesheet" href="./workspace-v2.css?v=12">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a href="#" class="brand" aria-label="SupplyRelay home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M3 13l15-8 15 8-15 8-15-8Z" stroke="currentColor" stroke-width="2.1"/><path d="m3 21 15 8 15-8M18 21v8M10 9l15 8M26 9l-15 8" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></span>
+      <span><strong>SupplyRelay</strong></span>
+    </a>
+    <div class="workspace-id"><b>Saturday Hub</b><small>Sample data</small></div>
+    
+    <nav id="navigation">
+      <button class="nav-item active" data-page="studio"><span class="nav-icon" data-icon="grid"></span><span>Distribution plan</span></button>
+      <button class="nav-item" data-page="requests"><span class="nav-icon" data-icon="inbox"></span><span>Requests</span><span class="nav-count" id="nav-count">10</span></button>
+      <button class="nav-item" data-page="resources"><span class="nav-icon" data-icon="truck"></span><span>Fleet & inventory</span></button>
+      <button class="nav-item" data-page="dispatch"><span class="nav-icon" data-icon="check"></span><span>Dispatch log</span></button>
+    </nav>
+    
+    <button class="nav-item" data-page="method"><span class="nav-icon" data-icon="book"></span><span>How it works</span></button>
+    <div class="side-bottom"><p>Practice workspace. Do not enter personal information.</p><button class="nav-item reset" id="reset-demo"><span class="nav-icon" data-icon="reset"></span> Reset demonstration</button></div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar"><div class="breadcrumbs"><b>Saturday Morning Hub</b><span id="breadcrumb" class="sr">Distribution plan</span><span class="sample-mark">Sample scenario</span></div><div class="top-actions"><a class="top-demo-link" href="./?v=12">Explore the district</a><button class="button ghost" id="export-plan"><span class="action-icon" data-icon="download"></span><span>Export CSV</span></button></div></header>
+    <div class="page" id="page"></div>
+    <footer class="footer-note"><span>Sample scenario only. No real dispatches.</span></footer>
+  </main>
+</div>
+<dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="./workspace-v2.mjs?v=12"></script>
+</body>
+</html>
