@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%2328463d'/%3E%3Cpath d='M5 14l13-7 13 7-13 7-13-7Z' fill='none' stroke='%23faf7ef' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='m5 22 13 7 13-7' fill='none' stroke='%23faf7ef' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>html,body{margin:0;background:#e4e1dc}</style>
 <script>/* Choose the layout before first paint so the static fallback does not fetch artwork the pinned story loads later. Same query as photo-story.mjs. */
-if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-height: 620px)').matches)document.documentElement.dataset.motion='on';</script>
+if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-height: 620px)').matches){document.documentElement.dataset.motion='on';/* If the story script never starts, fall back to the static layout. */setTimeout(function(){if(!document.documentElement.dataset.enhanced)document.documentElement.dataset.motion='paused'},4000)}</script>
 <link rel="preload" as="image" href="./film/aerial.webp" imagesrcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" imagesizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1672px)" fetchpriority="high">
 <link rel="modulepreload" href="./photo-story.v11.mjs?v=15">
 <link rel="stylesheet" href="./fonts/relay-type.css?v=11"><link rel="stylesheet" href="./photo-story.css?v=15">
