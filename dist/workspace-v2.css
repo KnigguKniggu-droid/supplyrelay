@@ -367,3 +367,32 @@ body{font-synthesis:none}
   body.print-sheets .table-wrap { overflow:visible }
   body.print-sheets .data-table { min-width:0; width:100% }
 }
+
+/* Phone and tablet header: one 56px row. Brand, a scrolling tab strip with every section, and an icon-only reset. */
+.nav-item-method { margin-top:12px }
+.footer-privacy { display:none }
+@media (max-width:950px) {
+ .sidebar { flex-direction:row; flex-wrap:nowrap; align-items:center; height:56px; padding:0 8px; gap:4px; overflow:hidden }
+ .brand { margin:0 4px 0 0; flex:none; font-size:18px }
+ .workspace-id,.side-bottom p { display:none }
+ .sidebar nav { flex:1 1 auto; min-width:0; order:0; display:flex; flex-wrap:nowrap; gap:2px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x proximity; overscroll-behavior-x:contain;
+  background:
+   linear-gradient(to right,var(--nav) 30%,transparent) left center/32px 100% no-repeat local,
+   linear-gradient(to left,var(--nav) 30%,transparent) right center/32px 100% no-repeat local,
+   radial-gradient(farthest-side at 0 50%,rgba(255,255,255,.35),transparent) left center/16px 100% no-repeat scroll,
+   radial-gradient(farthest-side at 100% 50%,rgba(255,255,255,.35),transparent) right center/16px 100% no-repeat scroll,
+   var(--nav) }
+ .sidebar nav::-webkit-scrollbar { display:none }
+ .sidebar nav .nav-item,.sidebar nav .nav-item-method { flex:0 0 auto; width:auto; margin:0; padding:8px 12px; justify-content:center; white-space:nowrap; font-size:14px; scroll-snap-align:center; border-radius:6px }
+ .sidebar nav .nav-item.active,.sidebar nav .nav-item[aria-current] { box-shadow:inset 0 -3px 0 var(--accent-light) }
+ .sidebar .nav-icon { display:none }
+ .side-bottom { order:1; flex:none; margin:0; padding:0; width:auto; display:block }
+ .side-bottom .reset { margin:0; width:44px; min-width:44px; padding:0; justify-content:center; border:0; border-radius:6px; font-size:0 }
+ .side-bottom .reset .nav-icon { display:block; font-size:14px }
+ .footer-privacy { display:inline }
+}
+@media (max-width:440px) {
+ .brand>span:not(.brand-mark) { display:none }
+ .sidebar nav { display:flex; grid-template-columns:none }
+ .sidebar nav .nav-item { justify-content:center; font-size:13px }
+}
