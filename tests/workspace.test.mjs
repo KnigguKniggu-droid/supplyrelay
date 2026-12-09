@@ -10,6 +10,7 @@ import {
   strandedLines,
   toggleOutage,
   toggleVehicle,
+  waitingRecipients,
 } from '../dist/workspace-core.mjs';
 
 const total = (lines) => lines.reduce((sum, line) => sum + line.qty, 0);
@@ -132,4 +133,21 @@ test('stock cannot be cut below what is already committed', () => {
   commitPlanned(state, 'priority', 'r-005');
   const values = Object.fromEntries(Object.keys(state.inventory).map((key) => ['item-' + key, '0']));
   assert.throws(() => applyEdit(state, { kind: 'inventory' }, values), /exceed inventory/);
+});
+
+test('waiting list names every unmet recipient, most urgent first', () => {
+  const state = seedState();
+  const plan = solve(state);
+  const waiting = waitingRecipients(state, plan);
+  assert.equal(waiting.length, 7);
+  assert.equal(waiting[0].name, 'West Emergency Support');
+  assert.deepEqual(waiting[0].reasons, ['out of stock', 'no vehicle space']);
+  assert.equal(
+    waiting.reduce((sum, w) => sum + w.units, 0),
+    plan.metrics.requested - plan.metrics.allocated
+  );
+  assert.deepEqual(
+    waiting.map((w) => w.urgency),
+    [...waiting.map((w) => w.urgency)].sort((a, b) => b - a)
+  );
 });

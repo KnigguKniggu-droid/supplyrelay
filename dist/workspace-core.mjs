@@ -58,6 +58,30 @@ export function toggleOutage(state) {
   return target ? toggleVehicle(state, target.id) : null;
 }
 
+const SHORT_REASONS = {
+  'Insufficient stock': 'out of stock',
+  'Compatible vehicle capacity exhausted': 'no vehicle space',
+  'No active zone/time-compatible vehicle': 'no vehicle for its zone and hours',
+  'Available inventory or cargo allocated to earlier requests': 'supplies went to earlier requests',
+};
+
+/** Recipients with unmet items: most urgent first, then most units, with short reasons. */
+export function waitingRecipients(state, plan) {
+  const found = new Map();
+  for (const line of plan.unmet.filter((entry) => entry.qty > 0)) {
+    const entry = found.get(line.requestId) || { units: 0, reasons: new Set() };
+    entry.units += line.qty;
+    for (const reason of line.reason.replace(/\.$/, '').split('; ')) entry.reasons.add(SHORT_REASONS[reason] || reason);
+    found.set(line.requestId, entry);
+  }
+  return [...found]
+    .map(([id, { units, reasons }]) => {
+      const request = state.requests.find((entry) => entry.id === id);
+      return { id, name: request?.name || id, urgency: request?.urgency || 1, units, reasons: [...reasons] };
+    })
+    .sort((a, b) => b.urgency - a.urgency || b.units - a.units || a.name.localeCompare(b.name));
+}
+
 // Quote every cell and neutralise text a spreadsheet would run as a formula.
 const csvCell = (value) =>
   '"' +

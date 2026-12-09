@@ -11,6 +11,7 @@ import {
   strandedLines,
   toggleOutage,
   toggleVehicle,
+  waitingRecipients,
 } from './workspace-core.mjs?v=14';
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}) => Object.assign(document.createElement(tag), attrs);
@@ -320,6 +321,37 @@ function disruptionDiff(oldPlan, newPlan) {
     '</section>'
   );
 }
+// Names who is still waiting beside the totals, so the coordinator does not have to scroll for it.
+function waitingLine(plan) {
+  const waiting = waitingRecipients(state, plan);
+  if (!waiting.length) return '';
+  const shown = waiting.slice(0, 3);
+  const more = waiting.length - shown.length;
+  return (
+    '<section class="waiting-line" aria-label="Recipients still waiting"><b>Still waiting: ' +
+    unit(waiting.length) +
+    (waiting.length === 1 ? ' recipient' : ' recipients') +
+    '</b><ul>' +
+    shown
+      .map(
+        (w) =>
+          '<li><b>' +
+          esc(w.name) +
+          '</b> <span>' +
+          urgency(w.urgency) +
+          ' · ' +
+          unit(w.units) +
+          (w.units === 1 ? ' unit' : ' units') +
+          ' · ' +
+          esc(w.reasons.join(', ')) +
+          '</span></li>'
+      )
+      .join('') +
+    '</ul><button type="button" class="text-button" data-action="show-unmet">' +
+    (more ? 'See ' + unit(more) + ' more and every item' : 'See every item') +
+    '</button></section>'
+  );
+}
 function renderStudio(plan, both) {
   const m = plan.metrics,
     priority = both.priority.metrics,
@@ -527,6 +559,7 @@ function renderStudio(plan, both) {
         '</div>'
       : '') +
     (shockMessage ? disruptionDiff(previous, plan) : '') +
+    waitingLine(plan) +
     '<section class="panel flow-panel">' +
     panelHead(
       'Allocation network',
