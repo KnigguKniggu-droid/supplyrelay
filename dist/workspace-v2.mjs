@@ -243,7 +243,7 @@ function render() {
   document.querySelectorAll('#page .table-wrap').forEach((w) => {
     w.tabIndex = 0;
     w.setAttribute('role', 'region');
-    w.setAttribute('aria-label', (w.closest('section')?.querySelector('h2')?.textContent || 'Data') + ' table');
+    w.setAttribute('aria-label', (w.closest('.load-sheet')?.querySelector('h3') || w.closest('section')?.querySelector('h2'))?.textContent.trim() + ' table');
   });
   if (page === 'studio') setupRoutes(plan);
 }
@@ -896,18 +896,18 @@ function renderDispatch(plan) {
   const rows = records
     .map(
       (l) =>
-        '<tr><td><b>' +
+        '<tr role="row"><td role="cell"><b>' +
         esc(getReq(l.requestId)?.name || l.requestId) +
-        '</b></td><td>' +
+        '</b></td><td role="cell">' +
         esc(itemLabel(l.item)) +
-        '</td><td>' +
+        '</td><td role="cell">' +
         unit(l.qty) +
-        '</td><td>' +
+        '</td><td role="cell">' +
         esc(labelVehicle(l.vehicleId)) +
-        '</td><td>' +
+        '</td><td role="cell">' +
         statusPill(l.status) +
         (l.status === 'dispatched' && getVeh(l.vehicleId)?.active === false ? '<small>Vehicle offline</small>' : '') +
-        '</td><td>' +
+        '</td><td role="cell">' +
         '<div class="row-actions">' +
         (l.status === 'delivered'
           ? '<button type="button" class="text-button" data-action="undo-delivery" data-id="' + esc(l.id) + '">Undo delivery</button>'
@@ -964,7 +964,7 @@ function renderDispatch(plan) {
       button('Export full plan', 'export', 'ghost', 'download')
     ) +
     (rows
-      ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>Recipient</th><th>Item</th><th>Units</th><th>Vehicle</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+      ? '<div class="table-wrap"><table class="data-table dispatch-table" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Recipient</th><th role="columnheader">Item</th><th role="columnheader">Units</th><th role="columnheader">Vehicle</th><th role="columnheader">Status</th><th role="columnheader">Action</th></tr></thead><tbody role="rowgroup">' +
         rows +
         '</tbody></table></div>'
       : '<div class="empty"><h3>No dispatches recorded</h3><p>Review the distribution plan, then dispatch the plan to lock its assignments.</p>' +

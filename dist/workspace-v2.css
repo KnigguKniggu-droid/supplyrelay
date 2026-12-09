@@ -432,3 +432,19 @@ body{font-synthesis:none}
   .tabs button.active,.nav-item.active,.nav-item[aria-current],.selected-policy>b{background:Highlight;color:HighlightText;forced-color-adjust:none}
   .selected-policy{border-inline-start:4px solid Highlight}
 }
+
+/* Phone dispatch log: one card per line instead of a 825 px table, so Confirm delivery, Move load and Cancel dispatch are visible without sideways scrolling. */
+@media (max-width:560px) {
+ .dispatch-table,.dispatch-table tbody { display:block; min-width:0; width:100% }
+ .dispatch-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+ .dispatch-table tbody tr { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:14px 16px; border-top:1px solid var(--rule) }
+ .dispatch-table tbody tr:first-child { border-top:0 }
+ .dispatch-table td,.dispatch-table td:first-child { display:block; padding:0; border:0; position:static; box-shadow:none; background:none; min-width:0 }
+ .dispatch-table td:nth-child(1) { flex:0 0 100%; font-size:16px }
+ .dispatch-table td:nth-child(3)::after { content:" units" }
+ .dispatch-table td:nth-child(5) { flex:0 0 100%; margin-top:2px }
+ .dispatch-table td:nth-child(5) small { display:inline; margin:0 0 0 8px }
+ .dispatch-table td:nth-child(6) { flex:0 0 100%; margin-top:6px }
+ .dispatch-table .row-actions { flex-wrap:wrap; align-items:center; gap:0 20px; white-space:normal }
+ .dispatch-table .row-actions .text-button { min-height:44px }
+}
