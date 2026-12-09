@@ -173,10 +173,15 @@ const SHORT_REASONS = {
 /** Recipients with unmet items: most urgent first, then most units, with short reasons. */
 export function waitingRecipients(state, plan) {
   const found = new Map();
+  // With no vehicle in service, zone and hours are not the cause.
+  const noneActive = !state.vehicles.some((vehicle) => vehicle.active);
   for (const line of plan.unmet.filter((entry) => entry.qty > 0)) {
     const entry = found.get(line.requestId) || { units: 0, reasons: new Set() };
     entry.units += line.qty;
-    for (const reason of line.reason.replace(/\.$/, '').split('; ')) entry.reasons.add(SHORT_REASONS[reason] || reason);
+    for (const reason of line.reason.replace(/\.$/, '').split('; ')) {
+      const noVehicle = noneActive && reason === 'No active zone/time-compatible vehicle';
+      entry.reasons.add(noVehicle ? 'every vehicle is offline' : SHORT_REASONS[reason] || reason);
+    }
     found.set(line.requestId, entry);
   }
   return [...found]

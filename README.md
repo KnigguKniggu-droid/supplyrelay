@@ -36,7 +36,7 @@ The recompute workflow treats committed allocations as locked, subtracts their q
 
 - Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
 
-This repository holds build v19. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
+This repository holds build v20. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
 
 - Live site (landing and story): https://kniggukniggu-droid.github.io/supplyrelay/
 - Allocation workspace: https://kniggukniggu-droid.github.io/supplyrelay/workspace.html
@@ -61,7 +61,7 @@ Then go to `http://localhost:8080` for the story or `http://localhost:8080/works
 
 ## Reproducible validation
 
-Run `npm test` with Node.js 20+. All 41 tests include 200 randomized scenarios, a random walk of 2,400 coordinator actions (commit, cancel, move, edit, remove, outage), conservation checks, deterministic output, outages, invalid input, committed-line preservation, and the two outage walkthroughs shown in the demo. They also cover the workspace logic: saved work, commit, delivery and undo, cancelling and moving a dispatch, load sheets, outage and restore, edits, removal with undo, and CSV.
+Run `npm test` with Node.js 20+. All 42 tests include 200 randomized scenarios, a random walk of 2,400 coordinator actions (commit, cancel, move, edit, remove, outage), conservation checks, deterministic output, outages, invalid input, committed-line preservation, and the two outage walkthroughs shown in the demo. They also cover the workspace logic: saved work, commit, delivery and undo, cancelling and moving a dispatch, load sheets, outage and restore, edits, removal with undo, and CSV.
 
 | Seed metric | Urgency-aware | First come |
 |---|---:|---:|

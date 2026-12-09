@@ -318,3 +318,15 @@ test('load sheets list only what is dispatched and not yet delivered, by receivi
   for (const line of state.committed) markDelivered(state, line.id);
   assert.deepEqual(loadSheets(state), []);
 });
+
+test('waiting list says every vehicle is offline when none is in service', () => {
+  const state = seedState();
+  state.vehicles.forEach((vehicle) => (vehicle.active = false));
+  const waiting = waitingRecipients(state, solve(state));
+  assert.equal(waiting.length, 10);
+  assert.ok(waiting.every((entry) => entry.reasons.includes('every vehicle is offline')));
+  // One vehicle back in service restores the zone and hours explanation for those it cannot serve.
+  state.vehicles.find((vehicle) => vehicle.id === 'v-north').active = true;
+  const some = waitingRecipients(state, solve(state));
+  assert.ok(!some.some((entry) => entry.reasons.includes('every vehicle is offline')));
+});
