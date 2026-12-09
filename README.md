@@ -102,7 +102,7 @@ The urgency-aware policy improves critical coverage by 70.3 percentage points in
 
 - Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
 
-This repository holds build v30. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
+This repository holds build v31. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
 
 - Live site (landing and story): https://kniggukniggu-droid.github.io/supplyrelay/
 - Allocation workspace: https://kniggukniggu-droid.github.io/supplyrelay/workspace.html
