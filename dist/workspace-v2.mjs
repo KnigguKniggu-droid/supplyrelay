@@ -519,7 +519,7 @@ function unmetRows(issues) {
         unit(i.qty) +
         ' ' +
         esc(itemLabel(i.item)) +
-        ' — ' +
+        ': ' +
         esc(i.reason) +
         '</small></div></div>'
     )
