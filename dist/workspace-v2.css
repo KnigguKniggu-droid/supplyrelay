@@ -448,3 +448,12 @@ body{font-synthesis:none}
  .dispatch-table .row-actions { flex-wrap:wrap; align-items:center; gap:0 20px; white-space:normal }
  .dispatch-table .row-actions .text-button { min-height:44px }
 }
+
+/* First-visit guide: one quiet block above the workflow strip. */
+.try-it{margin:0 0 18px;border-block:1px solid var(--line);padding:10px 2px}
+.try-it summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);min-height:32px;display:flex;align-items:center}
+.try-it summary::after{content:"Show";margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)}
+.try-it[open] summary::after{content:"Hide"}
+.try-it ol{margin:8px 0 6px;padding-left:22px;display:grid;gap:5px;font-size:14px;line-height:1.45;color:var(--ink)}
+.try-it p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+@media(max-width:560px){.try-it{margin-bottom:14px}}

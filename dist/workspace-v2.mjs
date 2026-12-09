@@ -20,7 +20,7 @@ import {
   toggleVehicle,
   undoDelivery,
   waitingRecipients,
-} from './workspace-core.mjs?v=22';
+} from './workspace-core.mjs?v=23';
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}) => Object.assign(document.createElement(tag), attrs);
 const esc = (v) =>
@@ -401,23 +401,31 @@ function waitingLine(plan) {
     '</button></section>'
   );
 }
-function renderStudio(plan, both) {
-  const m = plan.metrics,
-    priority = both.priority.metrics,
-    fifo = both.fifo.metrics;
-  const pc = Number(exactPct(priority.criticalAllocated, priority.criticalRequested)),
-    fc = Number(exactPct(fifo.criticalAllocated, fifo.criticalRequested));
-  const diffPP = priority.criticalRequested
-    ? (100 * (priority.criticalAllocated - fifo.criticalAllocated)) / priority.criticalRequested
-    : 0;
-  const delivered = sum(state.committed.filter((l) => l.status === 'delivered'));
-  const allLocked =
-    state.committed.length > 0 && ![...both.priority.lines, ...both.fifo.lines].some((l) => l.status === 'planned');
-  const reserved = sum(state.committed.filter((l) => l.status === 'dispatched'));
-  const pending = plan.lines.filter((l) => l.status === 'planned');
-  const shock = state.vehicles.find((v) => !v.active);
-  const delta = previous ? plan.metrics.criticalAllocated - previous.metrics.criticalAllocated : 0;
-  const itemRows = items
+// A short, closable path through the workspace for a first visit. Whether it is open is remembered in this browser only.
+const TRY_KEY = 'supplyrelay-try-it';
+function tryItGuide() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(TRY_KEY);
+  } catch {
+    // Storage may be blocked; fall back to the default.
+  }
+  const open = saved ? saved === 'open' : innerWidth >= 760;
+  return (
+    '<details class="try-it"' +
+    (open ? ' open' : '') +
+    '><summary>Try it in about a minute</summary><ol>' +
+    '<li>Switch between <b>Urgency first</b> and <b>First come first served</b> and watch who is served.</li>' +
+    '<li>Open the unmet lines to read why each request is still waiting.</li>' +
+    '<li>Press <b>Review &amp; dispatch</b> to lock the plan.</li>' +
+    '<li>Press <b>Simulate van outage</b>. Locked dispatches stay put and only open requests move.</li>' +
+    '<li>Open the <b>Dispatch log</b> to confirm, move or cancel a load, or export the CSV.</li>' +
+    '</ol><p>Sample data only. Nothing leaves this browser.</p></details>'
+  );
+}
+/** The per-item stock rows of the allocation network. */
+function inventoryRows(plan) {
+  return items
     .map((k) => {
       const available = Number(state.inventory[k] || 0);
       const allocated = sum(plan.lines.filter((l) => l.item === k));
@@ -438,41 +446,10 @@ function renderStudio(plan, both) {
       );
     })
     .join('');
-  const sorted = [...state.requests].sort((a, b) => b.urgency - a.urgency || a.submitted.localeCompare(b.submitted));
-  const flow = (showAllRequests ? sorted : sorted.slice(0, 4))
-    .map((r) => {
-      const summary = summarizeRequest(r, plan);
-      const p = pct(summary.allocated, summary.total);
-      return (
-        '<button type="button" class="request-card flow-row ' +
-        (r.urgency === 3 ? 'critical-request' : '') +
-        '" data-action="inspect" data-id="' +
-        esc(r.id) +
-        '"><div class="request-head"><div class="request-name"><b>' +
-        esc(r.name) +
-        '</b><small>' +
-        esc(r.zone) +
-        ' / ' +
-        esc(r.start) +
-        '–' +
-        esc(r.end) +
-        '</small></div>' +
-        badge(r.urgency) +
-        '</div><div class="request-progress"><span><b>' +
-        unit(summary.allocated) +
-        '</b> of ' +
-        unit(summary.total) +
-        ' assigned</span><span>' +
-        p +
-        '%</span></div>' +
-        bar(summary.allocated, summary.total, r.urgency === 3 ? 'urgent-fill' : '') +
-        '<div class="flow-meta">' +
-        esc([...new Set(summary.lines.map((l) => labelVehicle(l.vehicleId)))].join(', ') || 'No eligible allocation') +
-        '</div></button>'
-      );
-    })
-    .join('');
-  const fleet = state.vehicles
+}
+/** The vehicle cards of the allocation network, with their outage buttons. */
+function fleetCards(plan) {
+  return state.vehicles
     .map((v) => {
       const used = sum(
         plan.lines.filter((l) => l.vehicleId === v.id),
@@ -507,10 +484,16 @@ function renderStudio(plan, both) {
       );
     })
     .join('');
-  const issues = plan.unmet
+}
+/** Unmet item lines, most urgent first. */
+function unmetLines(plan) {
+  return plan.unmet
     .filter((l) => l.qty > 0)
     .sort((a, b) => (getReq(b.requestId)?.urgency || 1) - (getReq(a.requestId)?.urgency || 1));
-  const issueRows = (showAllIssues ? issues : issues.slice(0, 4))
+}
+/** The visible unmet rows: four by default, all when the coordinator asks. */
+function unmetRows(issues) {
+  return (showAllIssues ? issues : issues.slice(0, 4))
     .map(
       (i) =>
         '<div class="issue-row"><div><b>' +
@@ -524,6 +507,61 @@ function renderStudio(plan, both) {
         '</small></div></div>'
     )
     .join('');
+}
+function renderStudio(plan, both) {
+  const m = plan.metrics,
+    priority = both.priority.metrics,
+    fifo = both.fifo.metrics;
+  const pc = Number(exactPct(priority.criticalAllocated, priority.criticalRequested)),
+    fc = Number(exactPct(fifo.criticalAllocated, fifo.criticalRequested));
+  const diffPP = priority.criticalRequested
+    ? (100 * (priority.criticalAllocated - fifo.criticalAllocated)) / priority.criticalRequested
+    : 0;
+  const delivered = sum(state.committed.filter((l) => l.status === 'delivered'));
+  const allLocked =
+    state.committed.length > 0 && ![...both.priority.lines, ...both.fifo.lines].some((l) => l.status === 'planned');
+  const reserved = sum(state.committed.filter((l) => l.status === 'dispatched'));
+  const pending = plan.lines.filter((l) => l.status === 'planned');
+  const shock = state.vehicles.find((v) => !v.active);
+  const delta = previous ? plan.metrics.criticalAllocated - previous.metrics.criticalAllocated : 0;
+  const sorted = [...state.requests].sort((a, b) => b.urgency - a.urgency || a.submitted.localeCompare(b.submitted));
+  const flow = (showAllRequests ? sorted : sorted.slice(0, 4))
+    .map((r) => {
+      const summary = summarizeRequest(r, plan);
+      const p = pct(summary.allocated, summary.total);
+      return (
+        '<button type="button" class="request-card flow-row ' +
+        (r.urgency === 3 ? 'critical-request' : '') +
+        '" data-action="inspect" data-id="' +
+        esc(r.id) +
+        '"><div class="request-head"><div class="request-name"><b>' +
+        esc(r.name) +
+        '</b><small>' +
+        esc(r.zone) +
+        ' / ' +
+        esc(r.start) +
+        '–' +
+        esc(r.end) +
+        '</small></div>' +
+        badge(r.urgency) +
+        '</div><div class="request-progress"><span><b>' +
+        unit(summary.allocated) +
+        '</b> of ' +
+        unit(summary.total) +
+        ' assigned</span><span>' +
+        p +
+        '%</span></div>' +
+        bar(summary.allocated, summary.total, r.urgency === 3 ? 'urgent-fill' : '') +
+        '<div class="flow-meta">' +
+        esc([...new Set(summary.lines.map((l) => labelVehicle(l.vehicleId)))].join(', ') || 'No eligible allocation') +
+        '</div></button>'
+      );
+    })
+    .join('');
+  const itemRows = inventoryRows(plan);
+  const fleet = fleetCards(plan);
+  const issues = unmetLines(plan);
+  const issueRows = unmetRows(issues);
   const stock = Object.values(state.inventory).reduce((a, b) => a + b, 0);
   const filled = filledRequests(state, plan);
   const workflow =
@@ -553,6 +591,7 @@ function renderStudio(plan, both) {
       button('New request', 'add-request', 'ghost', 'plus') +
         button('Review & dispatch', 'commit-all', 'primary', 'check', pending.length ? '' : 'disabled')
     ) +
+    tryItGuide() +
     workflow +
     '<div class="plan-toolbar"><div class="plan-mode"><span>Allocation policy</span><div class="tabs" role="group" aria-label="Allocation policy"><button data-action="mode" data-mode="priority" class="' +
     (mode === 'priority' ? 'active' : '') +
@@ -986,7 +1025,7 @@ function renderMethod() {
     '<div class="method-grid"><article><h3>Check feasibility</h3><p>Require vehicle and recipient time-window overlap and compatible zones. Exclude offline vehicles from new allocations.</p></article><article><h3>Respect constraints</h3><p>For each eligible line, cap by remaining demand, inventory and cargo capacity. Cargo units are illustrative volume weights.</p></article><article><h3>Prioritize need</h3><p>In urgency-aware mode, critical requests come first; ties use submission time. Compare with first-come-first-served using the same inputs.</p></article><article><h3>Commit & adapt</h3><p>Dispatched or delivered lines reserve inventory and capacity. If a vehicle becomes unavailable, recompute only the uncommitted plan. Only the coordinator can move or cancel a dispatch.</p></article></div></section>' +
     '<section class="panel method-panel">' +
     panelHead('Scope and limitations', '') +
-    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Deterministic cargo- and availability-aware matching, policy comparison, and explainable blockers</li><li>Simulated disruption, recomputation, local audit log and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li><li>Printable load sheets showing what each vehicle still has to hand over</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values. A unit is one kit, pack or blanket, so unit totals add unlike items. Time windows fall within one day and cannot cross midnight.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=22" download>Download source</a></p></div></section>'
+    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Deterministic cargo- and availability-aware matching, policy comparison, and explainable blockers</li><li>Simulated disruption, recomputation, local audit log and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li><li>Printable load sheets showing what each vehicle still has to hand over</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values. A unit is one kit, pack or blanket, so unit totals add unlike items. Time windows fall within one day and cannot cross midnight.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=23" download>Download source</a></p></div></section>'
   );
 }
 function openDialog(title, body, footer = '') {
@@ -1596,6 +1635,15 @@ window.addEventListener('popstate', () =>
 );
 $('#dialog').addEventListener('click', (e) => {
   if (e.target === $('#dialog')) closeDialog();
+});
+document.addEventListener('click', (e) => {
+  const summary = e.target.closest('.try-it > summary');
+  if (!summary) return;
+  try {
+    localStorage.setItem(TRY_KEY, summary.parentElement.open ? 'closed' : 'open');
+  } catch {
+    // Storage may be blocked; the guide just reopens next time.
+  }
 });
 render();
 if (recovered) notify('Saved work could not be read, so the sample scenario is showing.');

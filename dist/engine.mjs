@@ -29,7 +29,15 @@ function requireCondition(condition, message) {
   if (!condition) throw new TypeError(message);
 }
 
-/** Validate a proposed scenario or throw a descriptive TypeError. */
+/**
+ * Validate a proposed scenario or throw a descriptive TypeError.
+ * Checks the shape of stock, requests and vehicles, that ids are unique, that every
+ * quantity is a safe non-negative integer and every time is HH:MM, and that locked
+ * commitments still fit stock, vehicle capacity, demand, zone and hours.
+ * @param {{inventory: Record<string, number>, requests: object[], vehicles: object[], committed?: object[]}} state
+ * @returns {true} when the scenario is usable
+ * @throws {TypeError} with a plain-language message naming the record at fault
+ */
 export function validateState(state) {
   requireCondition(state && typeof state === 'object', 'Scenario must be an object.');
   const { inventory, requests, vehicles, committed = [] } = state;
@@ -99,7 +107,11 @@ export function validateState(state) {
   return true;
 }
 
-/** Reproducible fictional neighborhood scenario; not observed/pilot data. */
+/**
+ * Reproducible fictional neighborhood scenario; not observed/pilot data.
+ * Returns a fresh object on every call, so callers may change it freely.
+ * @returns {{inventory: Record<string, number>, requests: object[], vehicles: object[], committed: object[]}}
+ */
 export function seedState() {
   return {
     inventory: { hygiene: 60, school: 40, pantry: 50, blanket: 30 },
@@ -139,7 +151,19 @@ function allocationReason(request, vehicle, mode) {
 /**
  * Compute an allocation using a deterministic greedy heuristic.
  * Priority mode orders urgency (3 to 1), then time submitted, then ID.
- * FIFO mode uses the same constraints but orders solely by submission time.
+ * FIFO mode uses the same constraints but orders solely by submission time (then ID).
+ * Locked commitments are reserved first and returned unchanged. The input is not modified.
+ * The result is a feasible plan, not a proven optimum.
+ * @param {object} state a scenario accepted by validateState
+ * @param {'priority'|'fifo'} [mode='priority'] the allocation policy
+ * @returns {{
+ *   lines: object[],
+ *   unmet: {requestId: string, item: string, qty: number, reason: string}[],
+ *   metrics: {requested: number, allocated: number, criticalRequested: number, criticalAllocated: number, usedCU: number, totalCU: number},
+ *   remainingInventory: Record<string, number>,
+ *   remainingCapacity: Record<string, number>
+ * }} assigned lines (planned, dispatched or delivered), unmet demand with reasons, totals, and what is left
+ * @throws {TypeError} when the mode or the scenario is invalid
  */
 export function solve(state, mode = 'priority') {
   requireCondition(mode === 'priority' || mode === 'fifo', 'Allocation mode must be priority or fifo.');
