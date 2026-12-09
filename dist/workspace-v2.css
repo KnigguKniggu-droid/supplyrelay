@@ -486,3 +486,7 @@ body{font-synthesis:none}
 .number-changed { width:fit-content; animation:number-changed 1.6s ease-out }
 @keyframes toast-in { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
 .toast:not([hidden]) { animation:toast-in .18s ease-out }
+
+/* Spacing rhythm: sections are 28 px apart everywhere (the waiting list and dispatch metrics were 24 px). */
+.metrics { margin-bottom:28px }
+.waiting-line { margin-bottom:28px }
