@@ -341,3 +341,7 @@ body{font-synthesis:none}
 @media(prefers-reduced-motion:reduce){.nav-item,.button,.ops-stage{transition:none}}
 .skip-link{position:fixed;left:10px;top:10px;z-index:200;padding:10px 14px;background:#fffdf8;color:#1f3b30;border:2px solid #1f3b30;border-radius:4px;font-size:14px;font-weight:600;text-decoration:none;transform:translateY(-200%)}
 .skip-link:focus{transform:none}
+.summary-strip .summary-jump{min-height:28px;padding:0 0 2px;font-size:13px}
+#unmet{scroll-margin-top:16px}
+/* Phones: keep the three photo stages side by side so the plan and outage controls sit higher. */
+@media(max-width:760px){.ops-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-stage{grid-template-columns:1fr;align-content:start;justify-items:start;gap:4px;min-height:0;padding:8px}.ops-stage+.ops-stage{border-top:none;border-left:1px solid var(--line)}.ops-stage img{max-height:56px;width:100%}.ops-stage-copy b{font-size:20px}.ops-stage-copy b span{display:block;font-size:11px}.ops-stage-copy>span{font-size:11px}.ops-stage-copy small{font-size:11px}.ops-stage-copy strong{display:none}}
