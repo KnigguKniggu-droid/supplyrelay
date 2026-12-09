@@ -13,6 +13,11 @@ const moduleData=[
 ];
 const motion=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-width: 720px), (max-height: 620px)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,p)=>a+(b-a)*p,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},ramp=(p,a,b)=>smooth((p-a)/(b-a)),mixLog=(a,b,t)=>Math.exp(lerp(Math.log(a),Math.log(b),t));
 let preferenceOverride=null,manuallyPaused=false,paused=motion.matches||compact.matches,lenis=null,raf=0,visible=true,dirty=true,lastP=-1,step=0,lastStep=-1,px=0,py=0,hx=0,hy=0,dx=0,dy=0,sdx=0,sdy=0,drag=null;
+// The full photograph replaces the small blurred copy only once it has decoded.
+const lqip=document.querySelector('#photo-lqip');let photoLoaded=false;
+const photoDone=()=>{photoLoaded=true;photo.classList.add('is-loaded');dirty=true;kick()};
+const photoDecode=()=>photo.decode().catch(()=>{}).then(photoDone);
+if(photo.complete&&photo.naturalWidth)photoDecode();else{photo.addEventListener('load',photoDecode,{once:true});photo.addEventListener('error',photoDone,{once:true})}
 // The three exploded photographs are only needed once the reader starts to scroll, so they load after the first paint and the aerial hero stays first.
 const moduleImgs=[...world.querySelectorAll('.photo-module img[data-src]')];let modulesReady=false,modulesLoading=false;
 function loadModules(){if(modulesLoading||paused)return;modulesLoading=true;
@@ -43,8 +48,8 @@ function update(p){
  const motionGain=zoom*.65;const tx=cam.sx-cam.cx*cam.s+hx*3.5*motionGain,ty=cam.sy-cam.cy*cam.s+hy*2.5*motionGain;
  world.style.transform='translate3d('+tx.toFixed(3)+'px,'+ty.toFixed(3)+'px,0) scale('+cam.s.toFixed(5)+')';
  // Slowly push the source photo into the district, then lift the photoreal pieces from their corresponding locations.
- const sourceOpacity=modulesReady?1-ramp(p,.095,.205):1;
- photo.style.opacity=sourceOpacity.toFixed(4);photo.style.transform='scale('+(1+e*.105).toFixed(5)+') translateY('+(e*40).toFixed(2)+'px)';
+ const sourceOpacity=modulesReady?1-ramp(p,.095,.205):1,photoTransform='scale('+(1+e*.105).toFixed(5)+') translateY('+(e*40).toFixed(2)+'px)';
+ photo.style.opacity=sourceOpacity.toFixed(4);photo.style.transform=photoTransform;lqip.style.opacity=photoLoaded?'0':sourceOpacity.toFixed(4);lqip.style.transform=photoTransform;
  const lift=ramp(p,.075,.205),cutouts=modulesReady?ramp(p,.09,.185):0,weight0=1-toHub,weight1=toHub-toHomes,weight2=toHomes;
  const weights=[lerp(1,weight0,zoom),lerp(1,weight1,zoom),lerp(1,weight2,zoom)];
  moduleData.forEach((m,i)=>{
@@ -55,7 +60,7 @@ function update(p){
   moduleEls[i].style.transform='translate3d('+(x-m.w/2+parx).toFixed(2)+'px,'+(y-m.h/2+pary).toFixed(2)+'px,0) scale('+scale.toFixed(4)+') perspective(1300px) rotateY('+fieldTilt.toFixed(3)+'deg) rotateX('+verticalTilt.toFixed(3)+'deg)';
   const isExploded=p>=.13,ax=isExploded?x:m.anchor[0],ay=isExploded?y+m.h*.42:m.anchor[1];
   const sx=tx+ax*cam.s,sy=ty+ay*cam.s;
-  pins[i].hidden=mobile||p>.12||sx<18||sx>W-130||sy<100||sy>H-110;
+  pins[i].hidden=!photoLoaded||mobile||p>.12||sx<18||sx>W-130||sy<100||sy>H-110;
   if(!pins[i].hidden)pinPosition(pins[i],sx,sy,isExploded);
  });
  // Copy arrives once the artwork has cleared its column and stays until the artwork reaches it. The exploded headline sits above the artwork, so it holds until the depot copy takes over.

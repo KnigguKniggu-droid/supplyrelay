@@ -39,8 +39,12 @@ b,strong{font-weight:600}::selection{background:var(--forest);color:var(--on-for
 .photo-module{position:absolute;left:0;top:0;opacity:0;transform-origin:center;transform-style:preserve-3d;pointer-events:none}
 .photo-module img{width:100%;height:100%;object-fit:contain;max-width:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 15px 12px var(--shadow))}
 .photo-module[data-module=depot]{width:570px;height:440px}.photo-module[data-module=hub]{width:530px;height:460px}.photo-module[data-module=homes]{width:585px;height:440px}
-.photo-stage{background:url('./film/aerial.webp') center/contain no-repeat}
-html[data-photo-ready=true] .photo-stage{background:none}html:not([data-photo-ready=true]) .photo-world{visibility:hidden}
+.photo-stage{background:url('./film/aerial-480.webp') center/contain no-repeat}
+html[data-photo-ready=true] .photo-stage{background:none}
+/* Slow connections: a small blurred copy stands in until the full photograph has decoded, so the page never shows a half-painted image or floating labels over nothing. */
+.photo-lqip{position:absolute;inset:0;width:1672px;height:941px;max-width:none;object-fit:contain;transform-origin:50% 57%;filter:blur(6px);mask-image:linear-gradient(to bottom,var(--transparent) 0%,var(--fade-opaque) 5%,var(--fade-opaque) 95%,var(--transparent) 100%);user-select:none;-webkit-user-drag:none}
+.reference-photo:not(.is-loaded){visibility:hidden}.reference-photo.is-loaded{animation:photo-in .6s var(--ease-out) backwards}
+@keyframes photo-in{from{opacity:0}}html:not([data-photo-ready=true]) .photo-world{visibility:hidden}
 .chapter{position:absolute;inset:0;display:grid;opacity:0;visibility:hidden;pointer-events:none;z-index:4}
 .chapter-opening{opacity:1;visibility:visible}
 .chapter>*{pointer-events:none}.chapter a,.chapter button,.chapter .data-panel{pointer-events:auto}
@@ -179,7 +183,7 @@ html[data-motion=paused] .data-panel{max-width:500px}
  .delivery-stage{font-size:13px;line-height:1.3}.delivery-step strong{font-size:31px}.delivery-metric,.delivery-task{font-size:13px}.delivery-task{line-height:1.3}
  .flow-caption{font-size:12px}.large-value strong{font-size:52px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 html:not([data-enhanced=true]) .motion-toggle{visibility:hidden}
 .skip-link{position:fixed;left:10px;top:10px;z-index:200;padding:10px 14px;background:#fffdf8;color:#1f3b30;border:2px solid #1f3b30;border-radius:4px;font-size:14px;font-weight:600;text-decoration:none;transform:translateY(-200%)}
