@@ -20,10 +20,14 @@
 <style>html,body{margin:0;background:#e4e1dc}</style>
 <script>/* Choose the layout before first paint so the static fallback does not fetch artwork the pinned story loads later. Same query as photo-story.mjs. */
 if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-height: 620px)').matches){document.documentElement.dataset.motion='on';/* If the story script never starts, fall back to the static layout. */setTimeout(function(){if(!document.documentElement.dataset.enhanced)document.documentElement.dataset.motion='paused'},4000)}</script>
-<link rel="preload" as="image" href="./film/aerial-480.webp">
+<link rel="preload" as="image" href="./film/aerial-480.webp" media="(min-width: 721px) and (min-height: 621px) and (prefers-reduced-motion: no-preference)">
 <link rel="preload" as="image" href="./film/aerial.webp" imagesrcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" imagesizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1672px)" fetchpriority="high">
 <link rel="modulepreload" href="./photo-story.v11.mjs?v=27">
-<link rel="stylesheet" href="./fonts/relay-type.css?v=11"><link rel="stylesheet" href="./photo-story.css?v=27">
+<style>/* Same rules as fonts/relay-type.css, inlined to save one render-blocking request. */
+@font-face{font-family:Relay Editorial;src:url("./fonts/relay-serif.woff?v=11") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Relay Sans;src:url("./fonts/relay-sans.woff?v=11") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Relay Sans;src:url("./fonts/relay-sans-semibold.woff?v=11") format("woff");font-style:normal;font-weight:600 900;font-display:swap}
+:root{--display:"Relay Editorial",Georgia,serif;--body:"Relay Sans",Arial,sans-serif;--font:var(--body)}</style><link rel="stylesheet" href="./photo-story.css?v=27">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -38,7 +42,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
   <div class="stage">
     <div class="photo-stage" id="photo-stage" role="group" aria-label="Photographic exploded view of the relief distribution district">
       <div class="photo-world" id="photo-world">
-        <img class="photo-lqip" id="photo-lqip" src="./film/aerial-480.webp" width="1672" height="941" alt="" aria-hidden="true">
+        <img class="photo-lqip" id="photo-lqip" src="./film/aerial-480.webp" width="1672" height="941" alt="" aria-hidden="true" loading="lazy">
         <img class="reference-photo" id="reference-photo" src="./film/aerial.webp" srcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" sizes="min(100vw, 1672px)" width="1672" height="941" alt="Photoreal miniature relief neighborhood in an open timber crate" fetchpriority="high">
         <div class="photo-module" data-module="depot"><img data-src="./film/depot-exploded.webp?v=8" data-srcset="./film/depot-exploded-480.webp 480w, ./film/depot-exploded-800.webp 800w, ./film/depot-exploded-1200.webp 1200w, ./film/depot-exploded.webp?v=8 1672w" data-sizes="max(860px, 52vw)" alt="Photoreal warehouse with three loading bays, stock pallets, and a delivery van" decoding="async"></div>
         <div class="photo-module" data-module="hub"><img data-src="./film/hub-exploded.webp?v=8" data-srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w, ./film/hub-exploded-1200.webp 1200w, ./film/hub-exploded.webp?v=8 1672w" data-sizes="max(860px, 52vw)" alt="Photoreal timber and glass community hall, entrance steps and landscaping" decoding="async"></div>
@@ -47,7 +51,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
     </div>
     <article class="chapter chapter-opening" data-step="0">
       <div class="hero-heading"><h1>Match supplies to urgent needs.</h1><p><b id="hero-stock">180</b> units in stock, <b id="hero-demand">279</b> requested, <b id="hero-vehicles">5</b> vehicles. See who gets served, who waits, and why.</p></div>
-      <img class="chapter-still hero-still" loading="lazy" decoding="async" src="./film/aerial.webp" srcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" sizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1200px)" alt="Miniature supply depot, community hub and homes inside an open timber crate" width="1672" height="941">
+      <img class="chapter-still hero-still" loading="lazy" decoding="async" src="./film/aerial.webp" srcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" sizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1200px)" alt="Miniature supply depot, community hub and homes inside an open timber crate" width="1672" height="941"><script>if(document.documentElement.dataset.motion!=='on')document.currentScript.previousElementSibling.loading='eager'</script>
       <div class="hero-foot"><a class="scroll-cue" href="#exploded">Explore the distribution plan</a></div>
       <span class="photo-note">Illustration of a sample distribution district</span>
     </article>
