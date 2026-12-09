@@ -13,6 +13,13 @@ const moduleData=[
 ];
 const motion=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-width: 720px), (max-height: 620px)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,p)=>a+(b-a)*p,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},ramp=(p,a,b)=>smooth((p-a)/(b-a)),mixLog=(a,b,t)=>Math.exp(lerp(Math.log(a),Math.log(b),t));
 let preferenceOverride=null,manuallyPaused=false,paused=motion.matches||compact.matches,lenis=null,raf=0,visible=true,dirty=true,lastP=-1,step=0,lastStep=-1,px=0,py=0,hx=0,hy=0,dx=0,dy=0,sdx=0,sdy=0,drag=null;
+// The three exploded photographs are only needed once the reader starts to scroll, so they load after the first paint and the aerial hero stays first.
+const moduleImgs=[...world.querySelectorAll('.photo-module img[data-src]')];let modulesReady=false,modulesLoading=false;
+function loadModules(){if(modulesLoading||paused)return;modulesLoading=true;
+ Promise.all(moduleImgs.map(img=>{img.sizes=img.dataset.sizes;img.srcset=img.dataset.srcset;img.src=img.dataset.src;return img.decode().catch(()=>{})})).then(()=>{modulesReady=true;dirty=true;kick()})}
+const whenIdle=window.requestIdleCallback?cb=>requestIdleCallback(cb,{timeout:2000}):cb=>setTimeout(cb,400);
+if(document.readyState==='complete')whenIdle(loadModules);else addEventListener('load',()=>whenIdle(loadModules),{once:true});
+addEventListener('scroll',()=>loadModules(),{passive:true});
 const span=()=>Math.max(1,story.offsetHeight-stage.offsetHeight),progress=()=>clamp(-story.getBoundingClientRect().top/span());
 function startLenis(){if(lenis||paused)return;lenis=new Lenis({autoRaf:false,lerp:.080,smoothWheel:true,syncTouch:false,autoResize:true,overscroll:true,anchors:false,prevent:el=>el.closest?.('[data-lenis-prevent]')!=null});root.dataset.scrollEngine='lenis'}
 function stopLenis(){lenis?.destroy();lenis=null;delete root.dataset.scrollEngine}
@@ -36,7 +43,7 @@ function update(p){
  const motionGain=zoom*.65;const tx=cam.sx-cam.cx*cam.s+hx*3.5*motionGain,ty=cam.sy-cam.cy*cam.s+hy*2.5*motionGain;
  world.style.transform='translate3d('+tx.toFixed(3)+'px,'+ty.toFixed(3)+'px,0) scale('+cam.s.toFixed(5)+')';
  // Slowly push the source photo into the district, then lift the photoreal pieces from their corresponding locations.
- const sourceOpacity=1-ramp(p,.095,.205);
+ const sourceOpacity=modulesReady?1-ramp(p,.095,.205):1;
  photo.style.opacity=sourceOpacity.toFixed(4);photo.style.transform='scale('+(1+e*.105).toFixed(5)+') translateY('+(e*40).toFixed(2)+'px)';
  const lift=ramp(p,.075,.205),cutouts=ramp(p,.09,.185),weight0=1-toHub,weight1=toHub-toHomes,weight2=toHomes;
  const weights=[lerp(1,weight0,zoom),lerp(1,weight1,zoom),lerp(1,weight2,zoom)];
@@ -73,7 +80,7 @@ function staticMode(next,keep=true){const n=paused?Math.max(0,chapters.findIndex
  paused=next;root.dataset.motion=next?'paused':'on';toggle.setAttribute('aria-pressed',String(next));toggle.querySelector('span').textContent=next?'Resume motion':'Pause motion';toggle.title=next?'Resume photographic motion':'Pause photographic motion';toggle.querySelector('path').setAttribute('d',next?'M9 5v14l11-7Z':'M9 5v14M15 5v14');
  toggle.hidden=compact.matches;
  if(next){deliveryFlow.hidden=false;deliveryFlow.inert=false;deliveryFlow.setAttribute('aria-hidden','false');explodedHeading.setAttribute('aria-hidden','false');stopLenis();if(raf)cancelAnimationFrame(raf);raf=0;chapters.forEach(c=>{c.inert=false;c.removeAttribute('aria-hidden')});story.querySelectorAll('.chapter,.chapter .data-panel').forEach(el=>{el.classList.remove('is-away');if(el.classList.contains('data-panel'))el.style.opacity=''});if(keep)go(labels[n],true)}
- else{root.dataset.photoReady='true';startLenis();dirty=true;lastP=-1;if(keep)go(labels[n],true);kick();}
+ else{root.dataset.photoReady='true';loadModules();startLenis();dirty=true;lastP=-1;if(keep)go(labels[n],true);kick();}
 }
 toggle.addEventListener('click',()=>{manuallyPaused=!paused;preferenceOverride=manuallyPaused;staticMode(manuallyPaused||compact.matches)});motion.addEventListener('change',()=>{preferenceOverride=null;staticMode(manuallyPaused||motion.matches||compact.matches)});compact.addEventListener('change',()=>staticMode(manuallyPaused||(preferenceOverride??motion.matches)||compact.matches));
 // Faded chapters stay in the tab order. Focusing one moves the story to it, so keyboard users reach every control.

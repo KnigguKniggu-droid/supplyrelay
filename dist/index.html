@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#e4e1dc">
 <meta name="description" content="Turn limited community supplies into feasible delivery plans. Compare policies, inspect allocations, and adapt to disruptions.">
 <title>SupplyRelay — From donation to delivery</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%2328463d'/%3E%3Cpath d='M5 14l13-7 13 7-13 7-13-7Z' fill='none' stroke='%23faf7ef' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='m5 22 13 7 13-7' fill='none' stroke='%23faf7ef' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>html,body{margin:0;background:#e4e1dc}</style>
-<link rel="preload" href="./film/aerial.webp" as="image">
-<link rel="preload" href="./film/depot-exploded.webp?v=8" as="image">
-<link rel="preload" href="./film/hub-exploded.webp?v=8" as="image">
-<link rel="preload" href="./film/homes-exploded.webp?v=8" as="image">
+<script>/* Choose the layout before first paint so the static fallback does not fetch artwork the pinned story loads later. Same query as photo-story.mjs. */
+if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-height: 620px)').matches)document.documentElement.dataset.motion='on';</script>
+<link rel="preload" as="image" href="./film/aerial.webp" imagesrcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" imagesizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1672px)" fetchpriority="high">
 <link rel="modulepreload" href="./photo-story.v11.mjs?v=15">
 <link rel="stylesheet" href="./fonts/relay-type.css?v=11"><link rel="stylesheet" href="./photo-story.css?v=15">
 </head>
@@ -27,15 +27,15 @@
   <div class="stage">
     <div class="photo-stage" id="photo-stage" aria-label="Photographic exploded view of the relief distribution district">
       <div class="photo-world" id="photo-world">
-        <img class="reference-photo" id="reference-photo" src="./film/aerial.webp" width="1672" height="941" alt="Photoreal miniature relief neighborhood in an open timber crate" fetchpriority="high">
-        <div class="photo-module" data-module="depot"><img src="./film/depot-exploded.webp?v=8" alt="Photoreal warehouse with three loading bays, stock pallets, and a delivery van" decoding="async"></div>
-        <div class="photo-module" data-module="hub"><img src="./film/hub-exploded.webp?v=8" alt="Photoreal timber and glass community hall, entrance steps and landscaping" decoding="async"></div>
-        <div class="photo-module" data-module="homes"><img src="./film/homes-exploded.webp?v=8" alt="Photoreal terraced houses, gardens, road and delivery van" decoding="async"></div>
+        <img class="reference-photo" id="reference-photo" src="./film/aerial.webp" srcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" sizes="min(100vw, 1672px)" width="1672" height="941" alt="Photoreal miniature relief neighborhood in an open timber crate" fetchpriority="high">
+        <div class="photo-module" data-module="depot"><img data-src="./film/depot-exploded.webp?v=8" data-srcset="./film/depot-exploded-480.webp 480w, ./film/depot-exploded-800.webp 800w, ./film/depot-exploded-1200.webp 1200w, ./film/depot-exploded.webp?v=8 1672w" data-sizes="860px" alt="Photoreal warehouse with three loading bays, stock pallets, and a delivery van" decoding="async"></div>
+        <div class="photo-module" data-module="hub"><img data-src="./film/hub-exploded.webp?v=8" data-srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w, ./film/hub-exploded-1200.webp 1200w, ./film/hub-exploded.webp?v=8 1672w" data-sizes="860px" alt="Photoreal timber and glass community hall, entrance steps and landscaping" decoding="async"></div>
+        <div class="photo-module" data-module="homes"><img data-src="./film/homes-exploded.webp?v=8" data-srcset="./film/homes-exploded-480.webp 480w, ./film/homes-exploded-800.webp 800w, ./film/homes-exploded-1200.webp 1200w, ./film/homes-exploded.webp?v=8 1752w" data-sizes="860px" alt="Photoreal terraced houses, gardens, road and delivery van" decoding="async"></div>
       </div>
     </div>
     <article class="chapter chapter-opening" data-step="0">
       <div class="hero-heading"><h1>Match supplies to urgent needs.</h1><p><b id="hero-stock">180</b> units in stock, <b id="hero-demand">279</b> requested, <b id="hero-vehicles">5</b> vehicles. See who gets served, who waits, and why.</p></div>
-      <img class="chapter-still hero-still" src="./film/aerial.webp" alt="Miniature supply depot, community hub and homes inside an open timber crate" width="1672" height="941">
+      <img class="chapter-still hero-still" loading="lazy" decoding="async" src="./film/aerial.webp" srcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" sizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1200px)" alt="Miniature supply depot, community hub and homes inside an open timber crate" width="1672" height="941">
       <div class="hero-foot"><a class="scroll-cue" href="#exploded">Explore the distribution plan</a></div>
       <span class="photo-note">Illustration of a sample distribution district</span>
     </article>
@@ -43,9 +43,9 @@
       <h2>From stock to doorstep.</h2><span>Stock waits at the depot. Requests arrive at the hub. Vehicles carry what fits to each neighborhood.</span>
     </div>
     <div class="static-overview" aria-hidden="true">
-      <img src="./film/depot-exploded.webp?v=8" alt="" width="1672" height="941">
-      <img src="./film/hub-exploded.webp?v=8" alt="" width="1672" height="941">
-      <img src="./film/homes-exploded.webp?v=8" alt="" width="1672" height="941">
+      <img src="./film/depot-exploded.webp?v=8" srcset="./film/depot-exploded-480.webp 480w, ./film/depot-exploded-800.webp 800w, ./film/depot-exploded-1200.webp 1200w, ./film/depot-exploded.webp?v=8 1672w" sizes="(max-width: 720px) 30vw, 30vw" alt="" width="1672" height="941" loading="lazy" decoding="async">
+      <img src="./film/hub-exploded.webp?v=8" srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w, ./film/hub-exploded-1200.webp 1200w, ./film/hub-exploded.webp?v=8 1672w" sizes="(max-width: 720px) 30vw, 30vw" alt="" width="1672" height="941" loading="lazy" decoding="async">
+      <img src="./film/homes-exploded.webp?v=8" srcset="./film/homes-exploded-480.webp 480w, ./film/homes-exploded-800.webp 800w, ./film/homes-exploded-1200.webp 1200w, ./film/homes-exploded.webp?v=8 1752w" sizes="(max-width: 720px) 30vw, 30vw" alt="" width="1672" height="941" loading="lazy" decoding="async">
     </div>
     <div class="delivery-flow" id="delivery-flow" aria-label="Explore the distribution workflow">
       <div class="flow-steps">
@@ -66,7 +66,7 @@
       <small>Drag the image or use the controls.</small>
     </div>
     <div id="photo-status" class="photo-status" hidden>South Van offline</div>
-    <article class="chapter chapter-constraints" data-step="1"><img class="chapter-still" src="./film/depot-exploded.webp?v=8" alt="Supply depot with inventory and transport" width="1672" height="941">
+    <article class="chapter chapter-constraints" data-step="1"><img class="chapter-still" loading="lazy" decoding="async" src="./film/depot-exploded.webp?v=8" srcset="./film/depot-exploded-480.webp 480w, ./film/depot-exploded-800.webp 800w, ./film/depot-exploded-1200.webp 1200w, ./film/depot-exploded.webp?v=8 1672w" sizes="(max-width: 720px) calc(100vw - 40px), 45vw" alt="Supply depot with inventory and transport" width="1672" height="941">
       <div class="chapter-copy">
         <span class="chapter-number">Supply depot</span>
         <h2>Stock runs out before requests do.</h2>
@@ -75,7 +75,7 @@
       <a class="simple-link" href="./workspace.html?v=15#resources">Open fleet &amp; inventory</a></div>
 
     </article>
-    <article class="chapter chapter-comparison" data-step="2"><img class="chapter-still" src="./film/hub-exploded.webp?v=8" alt="Community hub with receiving area" width="1672" height="941">
+    <article class="chapter chapter-comparison" data-step="2"><img class="chapter-still" loading="lazy" decoding="async" src="./film/hub-exploded.webp?v=8" srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w, ./film/hub-exploded-1200.webp 1200w, ./film/hub-exploded.webp?v=8 1672w" sizes="(max-width: 720px) calc(100vw - 40px), 45vw" alt="Community hub with receiving area" width="1672" height="941">
       <div class="chapter-copy comparison-copy">
         <span class="chapter-number">Community hub</span>
         <h2>Who gets served first?</h2>
@@ -91,7 +91,7 @@
         <p class="tradeoff" id="film-tradeoff">Urgency-first covers more critical needs, but assigns fewer total items.</p>
       </div>
     </article>
-    <article class="chapter chapter-outage" data-step="3"><img class="chapter-still" src="./film/homes-exploded.webp?v=8" alt="Receiving neighborhood and delivery van" width="1672" height="941">
+    <article class="chapter chapter-outage" data-step="3"><img class="chapter-still" loading="lazy" decoding="async" src="./film/homes-exploded.webp?v=8" srcset="./film/homes-exploded-480.webp 480w, ./film/homes-exploded-800.webp 800w, ./film/homes-exploded-1200.webp 1200w, ./film/homes-exploded.webp?v=8 1752w" sizes="(max-width: 720px) calc(100vw - 40px), 45vw" alt="Receiving neighborhood and delivery van" width="1672" height="941">
       <div class="chapter-copy">
         <span class="chapter-number">Receiving neighborhood</span>
         <h2>A van fails. Commitments hold.</h2>
