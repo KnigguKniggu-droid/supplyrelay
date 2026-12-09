@@ -244,3 +244,35 @@ test('deterministic randomized scenarios preserve all constraints in both modes'
     }
   }
 });
+
+// The two walkthrough scenarios shown in the demo. If the sample data or allocator
+// changes these numbers, the written demo script has to change with it.
+const dispatchRequest = (state, requestId) => {
+  state.committed = solve(state).lines
+    .filter((line) => line.requestId === requestId)
+    .map((line) => ({ ...line, status: 'dispatched' }));
+};
+const total = (lines) => lines.reduce((sum, line) => sum + line.qty, 0);
+
+test('demo scenario: dispatch North Family Support, then lose South Van', () => {
+  const state = seedState();
+  dispatchRequest(state, 'r-005');
+  const locked = structuredClone(state.committed);
+  assert.equal(total(locked), 34);
+  state.vehicles.find((v) => v.id === 'v-south').active = false;
+  const plan = solve(state);
+  assert.equal(plan.metrics.criticalAllocated, 110);
+  assert.equal(plan.metrics.allocated, 113);
+  assert.deepEqual(state.committed, locked);
+});
+
+test('demo scenario: units already dispatched on an offline van stay locked', () => {
+  const state = seedState();
+  dispatchRequest(state, 'r-007');
+  const locked = structuredClone(state.committed);
+  assert.equal(total(locked), 32);
+  state.vehicles.find((v) => v.id === 'v-south').active = false;
+  solve(state);
+  assert.equal(total(state.committed.filter((l) => l.vehicleId === 'v-south')), 31);
+  assert.deepEqual(state.committed, locked);
+});

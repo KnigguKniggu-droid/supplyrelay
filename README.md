@@ -32,7 +32,7 @@ The recompute workflow treats committed allocations as locked, subtracts their q
 
 - Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
 
-This repository holds build v12. The hosted demo below is published separately and can lag behind it. Page links on a v12 site carry `?v=12`. To run v12 yourself, follow "Running and demonstrating".
+This repository holds build v13. The hosted demo below is published separately and can lag behind it. Page links on a v13 site carry `?v=13`. To run v13 yourself, follow "Running and demonstrating".
 
 - Photorealistic exploded-view landing and live story: https://supplyrelay-community.kartikeya123.chatgpt.site
 - Direct allocation workspace: https://supplyrelay-community.kartikeya123.chatgpt.site/workspace.html
@@ -58,7 +58,7 @@ Then go to `http://localhost:8080` for the story or `http://localhost:8080/works
 
 ## Reproducible validation
 
-Run `npm test` with Node.js 20+. All 13 tests include 200 randomized scenarios, conservation checks, deterministic output, outages, invalid input, and committed-line preservation.
+Run `npm test` with Node.js 20+. All 15 tests include 200 randomized scenarios, conservation checks, deterministic output, outages, invalid input, committed-line preservation, and the two outage walkthroughs shown in the demo.
 
 | Seed metric | Urgency-aware | First come |
 |---|---:|---:|
