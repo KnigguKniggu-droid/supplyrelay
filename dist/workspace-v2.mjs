@@ -2,15 +2,19 @@ import { ITEMS, seedState, solve } from './engine.mjs';
 import {
   STORAGE_KEY,
   applyEdit,
+  cancelDispatch,
   commitPlanned,
+  filledRequests,
   itemLabel,
   loadState,
   markDelivered,
   planCsv,
   plannedLines,
+  removeRecord,
   strandedLines,
   toggleOutage,
   toggleVehicle,
+  undoDelivery,
   waitingRecipients,
 } from './workspace-core.mjs?v=14';
 const $ = (s) => document.querySelector(s);
@@ -50,7 +54,12 @@ let saved = null;
 try {
   saved = localStorage.getItem(STORAGE_KEY);
 } catch {}
-let { state } = loadState(saved);
+let { state, recovered } = loadState(saved);
+if (recovered) {
+  try {
+    localStorage.setItem(STORAGE_KEY + '-unreadable', saved);
+  } catch {}
+}
 const pageNames = ['studio', 'requests', 'resources', 'dispatch', 'method'];
 let page = pageNames.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio',
   mode = 'priority',
@@ -58,6 +67,8 @@ let page = pageNames.includes(location.hash.slice(1)) ? location.hash.slice(1) :
   shockMessage = '',
   toastTimer,
   pendingCommitId = null,
+  pendingLineId = null,
+  pendingRemoval = null,
   showAllRequests = false,
   showAllIssues = false,
   routeObserver = null;
@@ -155,6 +166,7 @@ function strandedNotice() {
   const lines = strandedLines(state);
   if (!lines.length) return '';
   const names = (ids) => [...new Set(ids)].join(', ');
+  const others = sum(state.committed) - sum(lines);
   return (
     '<div class="insight shock stranded" role="alert"><div>' +
     icon('alert') +
@@ -164,7 +176,11 @@ function strandedNotice() {
     esc(names(lines.map((l) => labelVehicle(l.vehicleId)))) +
     '</b><span>Waiting: ' +
     esc(names(lines.map((l) => getReq(l.requestId)?.name || l.requestId))) +
-    '. These lines stay locked and still count as assigned. Arrange another way to deliver them, or restore the vehicle.</span></div></div>'
+    '. These lines stay locked and still count as assigned. Arrange another way to deliver them, or restore the vehicle. If the cargo never left, cancel the dispatch in the dispatch log so the plan can reassign it.' +
+    (others ? ' ' + unit(others) + (others === 1 ? ' other committed unit is' : ' other committed units are') + ' not affected.' : '') +
+    '</span></div>' +
+    (page === 'dispatch' ? '' : '<button type="button" class="button ghost" data-page="dispatch"><span>Open dispatch log</span></button>') +
+    '</div>'
   );
 }
 function render() {
@@ -476,6 +492,7 @@ function renderStudio(plan, both) {
     )
     .join('');
   const stock = Object.values(state.inventory).reduce((a, b) => a + b, 0);
+  const filled = filledRequests(state, plan);
   const workflow =
     '<section class="ops-workflow" aria-label="Distribution workflow"><div class="ops-workflow-head"><span>Distribution workflow</span><span>Current sample plan: ' +
     (mode === 'priority' ? 'Urgency first' : 'First come first served') +
@@ -526,13 +543,19 @@ function renderStudio(plan, both) {
     unit(m.criticalRequested) +
     '</small></strong><span class="coverage">' +
     exactPct(m.criticalAllocated, m.criticalRequested) +
-    '% coverage</span></div><div><span>All item units assigned</span><strong>' +
+    '% coverage</span><span>' +
+    unit(filled.critical.filled) +
+    ' of ' +
+    unit(filled.critical.total) +
+    ' critical requests filled</span></div><div><span>All item units assigned</span><strong>' +
     unit(m.allocated) +
     '<small> / ' +
     unit(m.requested) +
     '</small></strong><span>' +
-    state.requests.length +
-    ' requests</span></div><div><span>Unassigned units</span><strong>' +
+    unit(filled.all.filled) +
+    ' of ' +
+    unit(filled.all.total) +
+    ' requests filled</span><span>Different items counted together</span></div><div><span>Unassigned units</span><strong>' +
     unit(m.requested - m.allocated) +
     '</strong>' +
     (issues.length
@@ -546,8 +569,10 @@ function renderStudio(plan, both) {
     unit(m.totalCU) +
     '</small></strong><span>Illustrative cargo units</span></div></section>' +
     (shockMessage
-      ? '<div class="insight shock"><div>' +
-        icon('alert') +
+      ? '<div class="insight' +
+        (shockMessage.includes(' restored') ? '' : ' shock') +
+        '"><div>' +
+        icon(shockMessage.includes(' restored') ? 'info' : 'alert') +
         ' <b>' +
         esc(shockMessage) +
         '</b><span>' +
@@ -558,8 +583,8 @@ function renderStudio(plan, both) {
         button('Dismiss', 'dismiss-shock', 'ghost', 'close') +
         '</div>'
       : '') +
-    (shockMessage ? disruptionDiff(previous, plan) : '') +
     waitingLine(plan) +
+    (shockMessage ? disruptionDiff(previous, plan) : '') +
     '<section class="panel flow-panel">' +
     panelHead(
       'Allocation network',
@@ -737,7 +762,10 @@ function renderResources(plan) {
     panelHead(
       'Volunteer fleet',
       'Each vehicle has a shift window, compatible zone and aggregate cargo limit.',
-      button(state.vehicles.some((v) => !v.active) ? 'Restore fleet' : 'Simulate outage', 'shock', 'ghost', 'bolt')
+      '<div class="row-actions">' +
+        button('Add vehicle', 'add-vehicle', 'ghost', 'plus') +
+        button(state.vehicles.some((v) => !v.active) ? 'Restore fleet' : 'Simulate outage', 'shock', 'ghost', 'bolt') +
+        '</div>'
     ) +
     '<div class="table-wrap"><table class="data-table"><thead><tr><th>Vehicle</th><th>Zone</th><th>Shift</th><th>Cargo assigned</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
     state.vehicles
@@ -783,9 +811,7 @@ function renderDispatch(plan) {
       (l) =>
         '<tr><td><b>' +
         esc(getReq(l.requestId)?.name || l.requestId) +
-        '</b><small>' +
-        esc(l.id) +
-        '</small></td><td>' +
+        '</b></td><td>' +
         esc(itemLabel(l.item)) +
         '</td><td>' +
         unit(l.qty) +
@@ -793,10 +819,16 @@ function renderDispatch(plan) {
         esc(labelVehicle(l.vehicleId)) +
         '</td><td>' +
         statusPill(l.status) +
+        (l.status === 'dispatched' && getVeh(l.vehicleId)?.active === false ? '<small>Vehicle offline</small>' : '') +
         '</td><td>' +
+        '<div class="row-actions">' +
         (l.status === 'delivered'
-          ? '<span class="muted">Confirmed</span>'
-          : button('Confirm delivery', 'deliver', 'ghost', 'check', 'data-id="' + esc(l.id) + '"')) +
+          ? '<button type="button" class="text-button" data-action="undo-delivery" data-id="' + esc(l.id) + '">Undo delivery</button>'
+          : button('Confirm delivery', 'deliver', 'ghost', 'check', 'data-id="' + esc(l.id) + '"') +
+            '<button type="button" class="text-button" data-action="cancel-line" data-id="' +
+            esc(l.id) +
+            '">Cancel dispatch</button>') +
+        '</div>' +
         '</td></tr>'
     )
     .join('');
@@ -1017,7 +1049,9 @@ function formRequest(id) {
           )
         )
         .join('') +
-      '</div><p class="form-error" role="alert" id="form-error"></p><div class="form-actions">' +
+      '</div>' +
+      (r ? removeControl('request', id) : '') +
+      '<p class="form-error" role="alert" id="form-error"></p><div class="form-actions">' +
       button('Cancel', 'close-dialog', 'ghost') +
       '<button type="submit" class="button primary">Save request</button></div></form>'
   );
@@ -1043,12 +1077,12 @@ function formInventory() {
   );
 }
 function formVehicle(id) {
-  const v = getVeh(id);
+  const v = id ? getVeh(id) : { name: '', zone: 'Any', capacity: 40, active: true, start: '09:00', end: '13:00' };
   if (!v) return;
   openDialog(
-    'Edit vehicle',
+    id ? 'Edit vehicle' : 'Add vehicle',
     '<form id="edit-form" data-form="vehicle" data-id="' +
-      esc(id) +
+      esc(id || '') +
       '"><div class="form-grid">' +
       field('Vehicle name', 'name', v.name, 'text', 'maxlength="60"') +
       select('Compatible zone', 'zone', v.zone, [
@@ -1076,7 +1110,9 @@ function formVehicle(id) {
       ]) +
       field('Shift begins', 'start', v.start, 'time') +
       field('Shift ends', 'end', v.end, 'time') +
-      '</div><p class="form-error" id="form-error" role="alert"></p><div class="form-actions">' +
+      '</div>' +
+      (id ? removeControl('vehicle', id) : '') +
+      '<p class="form-error" id="form-error" role="alert"></p><div class="form-actions">' +
       button('Cancel', 'close-dialog', 'ghost') +
       '<button type="submit" class="button primary">Save vehicle</button></div></form>'
   );
@@ -1123,9 +1159,57 @@ function commit(id = null) {
       '</div>'
   );
 }
+function confirmCancel(id) {
+  const line = state.committed.find((entry) => entry.id === id && entry.status === 'dispatched');
+  if (!line) return;
+  pendingLineId = id;
+  openDialog(
+    'Cancel this dispatch?',
+    '<p>' +
+      unit(line.qty) +
+      ' ' +
+      esc(itemLabel(line.item)) +
+      ' for ' +
+      esc(getReq(line.requestId)?.name || line.requestId) +
+      ' on ' +
+      esc(labelVehicle(line.vehicleId)) +
+      ' will be unlocked. The plan may then give them to someone else.</p><p class="muted">Do this only if the cargo did not leave, or is back at the depot. This is a local demonstration and no real transport is affected.</p>',
+    '<div class="dialog-footer">' +
+      button('Keep dispatch', 'close-dialog', 'ghost') +
+      button('Cancel dispatch', 'cancel-confirm', 'primary', 'close') +
+      '</div>'
+  );
+}
+function removeControl(kind, id) {
+  const locked = state.committed.some((line) => (kind === 'request' ? line.requestId : line.vehicleId) === id);
+  return locked
+    ? '<p class="muted">This ' + kind + ' has dispatched or delivered lines, so it cannot be removed.</p>'
+    : '<p><button type="button" class="text-button" data-action="remove-record" data-kind="' +
+        kind +
+        '" data-id="' +
+        esc(id) +
+        '">Remove this ' +
+        kind +
+        '</button></p>';
+}
+function confirmRemoval(kind, id) {
+  const record = kind === 'request' ? getReq(id) : getVeh(id);
+  if (!record) return;
+  pendingRemoval = { kind, id };
+  closeDialog();
+  openDialog(
+    'Remove ' + kind + '?',
+    '<p>' + esc(record.name) + ' will be removed from this browser and the plan recalculated. This cannot be undone.</p>',
+    '<div class="dialog-footer">' +
+      button('Keep it', 'close-dialog', 'ghost') +
+      button('Remove', 'remove-confirm', 'primary', 'close') +
+      '</div>'
+  );
+}
 function exportPlan() {
   const csv = planCsv(state, solve(state, mode));
-  const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  // The leading byte order mark makes Excel read the file as UTF-8.
+  const u = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
   const a = el('a', { href: u, download: 'supplyrelay-allocation.csv' });
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 1000);
@@ -1216,6 +1300,44 @@ document.addEventListener('click', (e) => {
         notify('Delivery marked confirmed locally.');
       }
       break;
+    case 'undo-delivery':
+      if (undoDelivery(state, id)) {
+        persist();
+        render();
+        notify('Delivery confirmation undone. The line is dispatched again.');
+      }
+      break;
+    case 'cancel-line':
+      confirmCancel(id);
+      break;
+    case 'cancel-confirm': {
+      const line = cancelDispatch(state, pendingLineId);
+      closeDialog();
+      if (line) {
+        previous = null;
+        shockMessage = '';
+        persist();
+        render();
+        notify(unit(line.qty) + ' units released. Plan recalculated.');
+      }
+      break;
+    }
+    case 'add-vehicle':
+      formVehicle();
+      break;
+    case 'remove-record':
+      confirmRemoval(b.dataset.kind, id);
+      break;
+    case 'remove-confirm':
+      if (pendingRemoval && removeRecord(state, pendingRemoval.kind, pendingRemoval.id)) {
+        previous = null;
+        shockMessage = '';
+        persist();
+        closeDialog();
+        render();
+        notify('Removed. Plan recalculated.');
+      }
+      break;
     case 'close-dialog':
       e.preventDefault();
       closeDialog();
@@ -1248,7 +1370,11 @@ document.addEventListener('submit', (e) => {
   try {
     state = applyEdit(
       state,
-      { kind: f.dataset.form, id: f.dataset.id, newId: 'R-' + Date.now().toString(36).toUpperCase() },
+      {
+        kind: f.dataset.form,
+        id: f.dataset.id,
+        newId: (f.dataset.form === 'vehicle' ? 'V-' : 'R-') + Date.now().toString(36).toUpperCase(),
+      },
       Object.fromEntries(new FormData(f))
     );
     previous = null;
@@ -1287,3 +1413,4 @@ $('#dialog').addEventListener('click', (e) => {
   if (e.target === $('#dialog')) closeDialog();
 });
 render();
+if (recovered) notify('Saved work could not be read, so the sample scenario is showing.');
