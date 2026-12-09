@@ -396,3 +396,18 @@ body{font-synthesis:none}
  .sidebar nav { display:flex; grid-template-columns:none }
  .sidebar nav .nav-item { justify-content:center; font-size:13px }
 }
+
+/* Phone top bar: one row. Hub name and sample label on the left, short tour link and an icon-only export on the right. */
+.tl-short { display:none }
+@media (max-width:560px) {
+ .topbar { flex-wrap:nowrap; align-items:center; min-height:56px; padding-block:6px; gap:8px }
+ .breadcrumbs { flex:1 1 auto; flex-wrap:nowrap; gap:8px; overflow:hidden }
+ .breadcrumbs b { font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
+ .sample-mark { font-size:12px; padding-left:8px; white-space:nowrap; flex:none }
+ .top-actions { flex:none; flex-wrap:nowrap; gap:8px }
+ .tl-long { display:none }
+ .tl-short { display:inline }
+ .top-demo-link { display:inline-flex; align-items:center; min-height:44px }
+ #export-plan { width:44px; min-width:44px; padding:0; justify-content:center; gap:0 }
+ #export-plan>span:last-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+}
