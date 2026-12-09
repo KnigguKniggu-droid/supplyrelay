@@ -426,3 +426,9 @@ body{font-synthesis:none}
 
 /* Reserve the page area until the first render so the footer does not jump. */
 .page:empty{min-height:100svh}
+
+/* Windows high-contrast mode drops backgrounds and box-shadows, so mark selected states with system colors. */
+@media (forced-colors:active){
+  .tabs button.active,.nav-item.active,.nav-item[aria-current],.selected-policy>b{background:Highlight;color:HighlightText;forced-color-adjust:none}
+  .selected-policy{border-inline-start:4px solid Highlight}
+}
