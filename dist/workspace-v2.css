@@ -366,6 +366,21 @@ body{font-synthesis:none}
   body.print-sheets .load-sheet { padding:0 0 16px; break-inside:avoid }
   body.print-sheets .table-wrap { overflow:visible }
   body.print-sheets .data-table { min-width:0; width:100% }
+  @page { margin:14mm }
+  body.print-sheets { color:#000 }
+  body.print-sheets .load-sheets .panel-head,body.print-sheets .load-sheets>header { padding-inline:0 }
+  body.print-sheets .load-sheet .data-table { table-layout:fixed }
+  body.print-sheets .load-sheet .data-table th,body.print-sheets .load-sheet .data-table td { padding:8px 10px 8px 0; background:none; color:#000 }
+  body.print-sheets .load-sheet .data-table th { border-bottom:1.5px solid #000; font-size:12px }
+  body.print-sheets .load-sheet .data-table td { border-top:1px solid #999; vertical-align:top }
+  body.print-sheets .load-sheet .data-table th:nth-child(1) { width:17% }
+  body.print-sheets .load-sheet .data-table th:nth-child(2) { width:32% }
+  body.print-sheets .load-sheet .data-table th:nth-child(3) { width:13% }
+  body.print-sheets .load-sheet .data-table th:nth-child(4) { width:28% }
+  body.print-sheets .load-sheet .data-table th:nth-child(5) { width:10% }
+  body.print-sheets .load-sheet .data-table tr { break-inside:avoid }
+  body.print-sheets .load-sheet .data-table thead { display:table-header-group }
+  body.print-sheets .load-sheets p,body.print-sheets .load-sheet h3+* { color:#333 }
 }
 
 /* Phone and tablet header: one 56px row. Brand, a scrolling tab strip with every section, and an icon-only reset. */
