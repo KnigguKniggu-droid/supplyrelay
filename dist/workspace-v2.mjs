@@ -196,6 +196,18 @@ function strandedNotice() {
     '</div>'
   );
 }
+// Moves only the phone tab strip. scrollIntoView would also pull the page back to the top.
+function showActiveTab() {
+  const tab = document.querySelector('#navigation .nav-item.active');
+  if (!tab) return;
+  const strip = tab.parentElement;
+  const box = tab.getBoundingClientRect();
+  const view = strip.getBoundingClientRect();
+  // Centre a hidden tab, which matches the strip's scroll snapping.
+  if (box.left < view.left || box.right > view.right)
+    strip.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2);
+}
+
 function render() {
   document.querySelectorAll('[data-page]').forEach((b) => {
     b.classList.toggle('active', b.dataset.page === page);
@@ -203,7 +215,7 @@ function render() {
     else b.removeAttribute('aria-current');
   });
   $('#nav-count').textContent = state.requests.length;
-  document.querySelector('#navigation .nav-item.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  showActiveTab();
   $('#breadcrumb').textContent = {
     studio: 'Distribution plan',
     requests: 'Requests',
