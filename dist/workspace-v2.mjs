@@ -1472,7 +1472,7 @@ function confirmRemoval(kind, id) {
   closeDialog();
   openDialog(
     'Remove ' + kind + '?',
-    '<p>' + esc(record.name) + ' will be removed from this browser and the plan recalculated. This cannot be undone.</p>',
+    '<p>' + esc(record.name) + ' will be removed from this browser and the plan recalculated. You can undo this from the notice that appears next, until you dismiss it or reload the page.</p>',
     '<div class="dialog-footer">' +
       button('Keep it', 'close-dialog', 'ghost') +
       button('Remove', 'remove-confirm', 'primary', 'close') +
