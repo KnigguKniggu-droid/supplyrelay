@@ -58,7 +58,7 @@ function update(p){
  step=p<.30?0:p<.53?1:p<.765?2:3;
  // The hub and neighborhood headlines sit above the artwork, so they stay up through the camera travel.
  // Their data panels sit where the photo passes, so each panel keeps the shorter fade.
- const textFades=[fades[0],fades[1],ramp(p,.54,.565)*(1-ramp(p,.74,.762)),ramp(p,.768,.79)];
+ const textFades=[fades[0],fades[1],ramp(p,.55,.575)*(1-ramp(p,.74,.762)),ramp(p,.768,.79)];
  chapters.forEach((ch,i)=>{const a=textFades[i],panel=ch.querySelector('.data-panel');if(panel){const b=fades[i];panel.style.opacity=b.toFixed(4);panel.classList.toggle('is-away',b<.59);}ch.style.opacity=a.toFixed(4);ch.style.visibility='visible';ch.classList.toggle('is-away',a<.59);ch.style.transform='translate3d(0,'+((1-a)*(i===0?-12:14))+'px,0)';});
  explodedHeading.style.opacity=explodedFade.toFixed(4);explodedHeading.style.transform='translateY('+((1-explodedFade)*12)+'px)';explodedHeading.setAttribute('aria-hidden',String(explodedFade<.59));
  const flowFade=ramp(p,.145,.20)*(1-ramp(p,.235,.29));deliveryFlow.hidden=flowFade<.005;deliveryFlow.style.opacity=flowFade.toFixed(3);deliveryFlow.inert=flowFade<.60;deliveryFlow.setAttribute('aria-hidden',String(flowFade<.60));
