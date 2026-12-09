@@ -1,5 +1,5 @@
 import Lenis from './vendor/lenis.mjs';
-import {seedState,solve,ITEMS} from './engine.mjs';
+import {seedState,solve} from './engine.mjs';
 const root=document.documentElement,story=document.querySelector('#story'),stage=story.querySelector('.stage'),scene=document.querySelector('#photo-stage'),world=document.querySelector('#photo-world'),photo=document.querySelector('#reference-photo');
 const chapters=[...story.querySelectorAll('.chapter')],moduleEls=[...world.querySelectorAll('.photo-module')],pins=[...document.querySelectorAll('.photo-pin')],explodedHeading=document.querySelector('#exploded-heading'),tilt=document.querySelector('#photo-tilt'),tiltName=document.querySelector('#tilt-name'),status=document.querySelector('#photo-status'),toggle=document.querySelector('[data-motion-toggle]'),bar=document.querySelector('#story-progress-bar'),index=document.querySelector('#story-index');
 const deliveryFlow=document.querySelector('#delivery-flow');
@@ -51,8 +51,10 @@ function update(p){
   pins[i].hidden=mobile||p>.12||sx<18||sx>W-130||sy<100||sy>H-110;
   if(!pins[i].hidden)pinPosition(pins[i],sx,sy,isExploded);
  });
- const heroFade=1-ramp(p,.05,.12),explodedFade=ramp(p,.133,.205)*(1-ramp(p,.25,.305));
- const fades=[heroFade,ramp(p,.315,.38)*(1-ramp(p,.445,.515)),ramp(p,.56,.625)*(1-ramp(p,.685,.755)),ramp(p,.825,.9)];
+ // Each text fade is short, so a reader who stops mid-scroll sees either a readable headline or the camera travelling.
+ // A headline waits until the camera has nearly arrived, so it does not sit on top of the photo it is leaving.
+ const heroFade=1-ramp(p,.085,.11),explodedFade=ramp(p,.115,.14)*(1-ramp(p,.275,.30));
+ const fades=[heroFade,ramp(p,.325,.35)*(1-ramp(p,.485,.51)),ramp(p,.565,.59)*(1-ramp(p,.715,.74)),ramp(p,.825,.85)];
  step=p<.30?0:p<.53?1:p<.765?2:3;
  chapters.forEach((ch,i)=>{const a=fades[i];ch.style.opacity=a.toFixed(4);ch.style.visibility=a>.006?'visible':'hidden';ch.style.transform='translate3d(0,'+((1-a)*(i===0?-12:14))+'px,0)';ch.inert=a<.59;ch.setAttribute('aria-hidden',String(a<.59));});
  explodedHeading.style.opacity=explodedFade.toFixed(4);explodedHeading.style.transform='translateY('+((1-explodedFade)*12)+'px)';explodedHeading.setAttribute('aria-hidden',String(explodedFade<.59));
@@ -90,7 +92,7 @@ const state=seedState(),plans={priority:solve(state,'priority'),fifo:solve(state
 const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
 const pct=m=>m.criticalRequested?100*m.criticalAllocated/m.criticalRequested:0;
 put('overview-stock',Object.values(state.inventory).reduce((a,b)=>a+b,0));put('overview-demand',p.requested);put('overview-plan',p.allocated);
-put('scene-request-count',state.requests.length);put('scene-item-count',Object.keys(ITEMS).length);put('scene-vehicle-count',state.vehicles.length);
+put('scene-stock',Object.values(state.inventory).reduce((a,b)=>a+b,0));put('scene-demand',p.requested);put('scene-capacity',p.totalCU);
 put('film-priority',p.criticalAllocated+' / '+p.criticalRequested);put('film-fifo',f.criticalAllocated+' / '+f.criticalRequested);
 $('film-priority-bar').style.transform='scaleX('+(pct(p)/100)+')';$('film-fifo-bar').style.transform='scaleX('+(pct(f)/100)+')';
 put('film-tradeoff','Urgency first assigns '+(p.criticalAllocated-f.criticalAllocated)+' more critical units (+'+(pct(p)-pct(f)).toFixed(1)+' percentage points), but '+(f.allocated-p.allocated)+' fewer units overall.');
