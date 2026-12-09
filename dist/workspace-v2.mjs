@@ -850,7 +850,7 @@ function renderResources(plan) {
     '<section class="panel">' +
     panelHead(
       'Volunteer fleet',
-      'Each vehicle has a shift window, compatible zone and aggregate cargo limit.',
+      'Each vehicle has a shift, a zone it can serve and a cargo limit.',
       '<div class="row-actions">' +
         button('Add vehicle', 'add-vehicle', 'ghost', 'plus') +
         button(state.vehicles.some((v) => !v.active) ? 'Restore fleet' : 'Simulate outage', 'shock', 'ghost', 'bolt') +
@@ -986,7 +986,7 @@ function renderDispatch(plan) {
     pageHead(
       'Dispatch',
       'Dispatch log',
-      'Keep a record of committed allocations and verify delivery. Committed lines are locked against recalculation.',
+      'Record what has been dispatched and confirm deliveries. Dispatched lines stay fixed when the plan is recalculated.',
       button(
         'Dispatch planned lines',
         'commit-all',
@@ -1020,7 +1020,7 @@ function renderDispatch(plan) {
     '</div><section class="panel">' +
     panelHead(
       'Committed dispatches',
-      'Local audit log, no real deliveries or external notifications.',
+      'A log kept in this browser. No real deliveries or messages are sent.',
       button('Export full plan', 'export', 'ghost', 'download')
     ) +
     (rows
@@ -1039,14 +1039,14 @@ function renderMethod() {
     pageHead(
       'Reference',
       'The allocation model',
-      'Transparent, constraint-aware planning. Every result is computed locally from the current scenario.'
+      'Every result is worked out in your browser from the current scenario, and each decision can be explained.'
     ) +
     '<section class="panel method-panel">' +
     panelHead('Allocation rules', '') +
     '<div class="method-grid"><article><h3>Check feasibility</h3><p>Require vehicle and recipient time-window overlap and compatible zones. Exclude offline vehicles from new allocations.</p></article><article><h3>Respect constraints</h3><p>For each eligible line, cap by remaining demand, inventory and cargo capacity. Cargo units are illustrative volume weights.</p></article><article><h3>Prioritize need</h3><p>In urgency-aware mode, critical requests come first; ties use submission time. Compare with first-come-first-served using the same inputs.</p></article><article><h3>Commit & adapt</h3><p>Dispatched or delivered lines reserve inventory and capacity. If a vehicle becomes unavailable, recompute only the uncommitted plan. Only the coordinator can move or cancel a dispatch.</p></article></div></section>' +
     '<section class="panel method-panel">' +
     panelHead('Scope and limitations', '') +
-    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Deterministic cargo- and availability-aware matching, policy comparison, and explainable blockers</li><li>Simulated disruption, recomputation, local audit log and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li><li>Printable load sheets showing what each vehicle still has to hand over</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values. A unit is one kit, pack or blanket, so unit totals add unlike items. Time windows fall within one day and cannot cross midnight.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=24" download>Download source</a></p></div></section>'
+    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Repeatable matching that respects cargo limits and vehicle availability, a side-by-side policy comparison, and a reason for every unmet request</li><li>Simulated vehicle outages with automatic replanning, a log kept in this browser, and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li><li>Printable load sheets showing what each vehicle still has to hand over</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values. A unit is one kit, pack or blanket, so unit totals add unlike items. Time windows fall within one day and cannot cross midnight.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=24" download>Download source</a></p></div></section>'
   );
 }
 function openDialog(title, body, footer = '') {
@@ -1499,7 +1499,7 @@ document.addEventListener('click', (e) => {
       if (markDelivered(state, id)) {
         persist();
         render();
-        notify('Delivery marked confirmed locally.');
+        notify('Delivery marked confirmed in this browser.');
       }
       break;
     case 'undo-delivery':
