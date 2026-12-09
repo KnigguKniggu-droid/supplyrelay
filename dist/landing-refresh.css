@@ -143,7 +143,7 @@ html[data-motion=paused] .data-panel{max-width:560px}
 html[data-motion=paused] .exploded-heading{border-top:0}
 html[data-motion=paused] .static-overview img{filter:drop-shadow(0 10px 10px rgba(31,45,35,.25))}
 
-@media(max-height:740px) and (min-width:721px){
+@media(max-height:800px) and (min-width:721px){
   .data-panel{padding:14px 18px}.large-value strong{font-size:clamp(44px,5vw,60px)}
   .chapter-copy h2{font-size:clamp(30px,3.6vw,48px)}.chapter-copy p{font-size:15px}.chapter-number{margin-bottom:6px}
   .simple-link{margin-top:8px;padding:6px 14px}.policy-switch{margin-bottom:8px}
@@ -175,3 +175,10 @@ html[data-motion=paused] .static-overview img{filter:drop-shadow(0 10px 10px rgb
   .story-progress>div{border:1px solid CanvasText}.story-progress i{forced-color-adjust:none;background:Highlight}
   .stage::before{display:none}
 }
+@media(max-height:680px) and (min-width:721px){.chapter-number{display:none}.chapter-copy h2{font-size:clamp(26px,3.1vw,40px)}.chapter-copy p{line-height:1.45}}
+
+/* Image regrade (chosen by Kartikeya): the same renders under a soft green-toned vignette and a fine, static film grain, so they read as photographed and sit in the page palette. Artwork files are untouched. */
+.photo-stage::before,.photo-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
+.photo-stage::before{background:radial-gradient(125% 100% at 50% 52%,transparent 56%,rgba(23,56,46,.17) 100%)}
+.photo-stage::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .13 0 0 0 0 .11 1.4 0 0 0 -.42'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px;opacity:.13}
+@media(forced-colors:active){.photo-stage::before,.photo-stage::after{display:none}}
