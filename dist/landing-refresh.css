@@ -36,6 +36,8 @@ html[data-view=receiving-neighborhood] .stage{--stage-top:#e4e9e8;--stage-bot:#c
 .hero-heading{max-width:1400px}
 .hero-heading h1{font-size:clamp(43px,5.7vw,92px);letter-spacing:-.045em;line-height:1.02;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 .hero-heading>p{font-size:clamp(17px,1.5vw,22px);color:#2c3d36;text-shadow:0 0 10px rgba(236,233,224,.95),0 0 3px rgba(236,233,224,.9)}
+@media(min-width:1200px){.hero-heading>p{max-width:min(1000px,100%)}}
+@media(max-height:680px) and (min-width:721px){.hero-heading{top:76px}}
 .hero-heading>p b{display:inline-block;background:linear-gradient(rgba(252,251,246,.78),rgba(252,251,246,.78)) left center/100% 100% no-repeat;padding:0 .42em;border-radius:8px;box-shadow:0 1px 2px rgba(31,45,35,.14);color:var(--deep)}
 /* One motion moment: the three hero figures are marked like a highlighter pass, once, after the page loads. */
 @media(prefers-reduced-motion:no-preference){
