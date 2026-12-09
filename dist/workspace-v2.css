@@ -490,3 +490,6 @@ body{font-synthesis:none}
 /* Spacing rhythm: sections are 28 px apart everywhere (the waiting list and dispatch metrics were 24 px). */
 .metrics { margin-bottom:28px }
 .waiting-line { margin-bottom:28px }
+
+/* On wide screens set the guide's five steps in two columns so the headline totals stay on the first screen at 1280 x 800. */
+@media (min-width:1100px) { .try-it ol { display:block; columns:2; column-gap:40px } .try-it li { break-inside:avoid; margin-bottom:5px } }
