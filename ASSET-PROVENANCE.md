@@ -15,4 +15,4 @@ The exploded depot, hub and homes WebP images are original reference-guided gene
 
 Typography: Bricolage Grotesque (semibold instance) and Geist (regular and semibold instances), both SIL OFL 1.1, Latin subsets downloaded from Google Fonts and hosted locally. Font attribution and license files are under dist/fonts/.
 
-The `-480`, `-800` and `-1200` files in dist/film/ are resized copies of aerial.webp and the three exploded images. dist/workspace-preview.webp is a screenshot of the build v15 workspace with the fictional sample data.
+The `-480`, `-800` and `-1200` files in dist/film/ are resized copies of aerial.webp and the three exploded images. dist/workspace-preview.webp is a screenshot of the workspace (an earlier build of the current design) with the fictional sample data.
