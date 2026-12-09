@@ -12,15 +12,15 @@
 if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-height: 620px)').matches){document.documentElement.dataset.motion='on';/* If the story script never starts, fall back to the static layout. */setTimeout(function(){if(!document.documentElement.dataset.enhanced)document.documentElement.dataset.motion='paused'},4000)}</script>
 <link rel="preload" as="image" href="./film/aerial-480.webp">
 <link rel="preload" as="image" href="./film/aerial.webp" imagesrcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" imagesizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1672px)" fetchpriority="high">
-<link rel="modulepreload" href="./photo-story.v11.mjs?v=20">
-<link rel="stylesheet" href="./fonts/relay-type.css?v=11"><link rel="stylesheet" href="./photo-story.css?v=20">
+<link rel="modulepreload" href="./photo-story.v11.mjs?v=21">
+<link rel="stylesheet" href="./fonts/relay-type.css?v=11"><link rel="stylesheet" href="./photo-story.css?v=21">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-nav">
   <a class="wordmark" href="#opening" aria-label="SupplyRelay, home"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 13l15-8 15 8-15 8-15-8Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m3 21 15 8 15-8M18 21v8M10 9l15 8M26 9l-15 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>SupplyRelay</a>
   <nav aria-label="Story chapters"><a href="#constraints">Supply depot</a><a href="#comparison">Community hub</a><a href="#resilience">Neighborhood</a></nav>
-  <div class="nav-actions"><button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" title="Pause story motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Pause motion</span></button><a class="nav-cta" href="./workspace.html?v=20">Open workspace </a></div>
+  <div class="nav-actions"><button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" title="Pause story motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Pause motion</span></button><a class="nav-cta" href="./workspace.html?v=21">Open workspace </a></div>
 </header>
 <main id="main" tabindex="-1">
 <section id="story" class="story" aria-label="From donation to delivery">
@@ -74,14 +74,14 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
         <h2>Not everything fits.</h2>
         <p>Requests exceed stock, and all five vehicles fill up with some supplies still on the shelf. Receiving windows limit who each van can serve.</p>
         <div class="story-statline"><div><b id="scene-stock">180</b><span>units in stock</span></div><div><b id="scene-demand">279</b><span>units requested</span></div><div><b id="scene-capacity">246</b><span>cargo units of space</span></div></div>
-      <a class="simple-link" href="./workspace.html?v=20#resources">Open fleet &amp; inventory</a></div>
+      <a class="simple-link" href="./workspace.html?v=21#resources">Open fleet &amp; inventory</a></div>
 
     </article>
     <article class="chapter chapter-comparison" data-step="2"><img class="chapter-still" loading="lazy" decoding="async" src="./film/hub-exploded.webp?v=8" srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w, ./film/hub-exploded-1200.webp 1200w, ./film/hub-exploded.webp?v=8 1672w" sizes="(max-width: 720px) calc(100vw - 40px), 45vw" alt="Community hub with receiving area" width="1672" height="941">
       <div class="chapter-copy comparison-copy">
         <span class="chapter-number">Community hub</span>
         <h2>Who gets served first?</h2>
-        <p>Urgency first plans critical requests before anything else. First come, first served follows arrival order. Same stock, same vehicles.</p><a class="simple-link" href="./workspace.html?v=20#requests">Open community requests</a>
+        <p>Urgency first plans critical requests before anything else. First come, first served follows arrival order. Same stock, same vehicles.</p><a class="simple-link" href="./workspace.html?v=21#requests">Open community requests</a>
       </div>
       <div class="data-panel policy-panel">
         <div class="panel-top"><span>Critical item coverage</span><span class="sample-label">Sample plan</span></div>
@@ -98,7 +98,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
         <span class="chapter-number">Receiving neighborhood</span>
         <h2>Lose a van, keep commitments.</h2>
         <p>Take South Van offline and the plan recalculates. Deliveries already dispatched stay locked. Only open requests move.</p>
-        <a class="simple-link" href="./workspace.html?v=20#dispatch">Open dispatch log </a>
+        <a class="simple-link" href="./workspace.html?v=21#dispatch">Open dispatch log </a>
       </div>
       <div class="data-panel outage-panel">
         <div class="panel-top"><span>South Van</span><span id="film-van-status" class="vehicle-status">Available</span></div>
@@ -113,17 +113,17 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
   </div>
 </section>
 <section class="ending" id="features">
-  <div class="ending-top"><div><h2>Build a feasible distribution plan.</h2><p>Review the requests, stock and fleet. Inspect each assignment before committing a dispatch.</p><a class="solid-cta" href="./workspace.html?v=20">Open allocation workspace </a></div><figure class="ending-shot"><img src="./workspace-preview.webp" width="1920" height="1140" loading="lazy" decoding="async" alt="The allocation workspace showing 126 of 128 critical units assigned, 139 of 279 units assigned in total, and a list of recipients still waiting with the reason for each"><figcaption>The workspace with the sample plan: what is assigned, and who is still waiting and why.</figcaption></figure></div>
+  <div class="ending-top"><div><h2>Build a feasible distribution plan.</h2><p>Review the requests, stock and fleet. Inspect each assignment before committing a dispatch.</p><a class="solid-cta" href="./workspace.html?v=21">Open allocation workspace </a></div><figure class="ending-shot"><img src="./workspace-preview.webp" width="1920" height="1140" loading="lazy" decoding="async" alt="The allocation workspace showing 126 of 128 critical units assigned, 139 of 279 units assigned in total, and a list of recipients still waiting with the reason for each"><figcaption>The workspace with the sample plan: what is assigned, and who is still waiting and why.</figcaption></figure></div>
   <div class="evidence-line"><div><strong>19 million</strong><span>U.S. 211 community service referrals in 2025</span></div><p>Coordinating access to community resources is a widespread challenge. This national figure is context, not an outcome measured by SupplyRelay. <a href="https://www.unitedway.org/news/211-helpline-data-reveals-most-pressing-us-community-needs-0">United Way source</a></p></div>
   <div class="feature-list">
     <div><h3>Inspect each allocation</h3><p>See the item, recipient, transport and constraints behind the assignment.</p></div>
     <div><h3>Replan without erasing work</h3><p>Adjust requests, stock or available vehicles while preserving committed dispatches.</p></div>
     <div><h3>Carry the audit record forward</h3><p>Export the allocation and its reasons as a CSV. Keep planned, dispatched and delivered items distinct.</p></div>
   </div>
-  <div class="closing-links"><a href="./source.zip?v=20">Download source</a></div>
+  <div class="closing-links"><a href="./source.zip?v=21">Download source</a></div>
 </section>
 </main>
 <footer class="site-footer"><div><b>SupplyRelay</b><p>TechArenaX Vibe Coding Challenge, Season 01</p></div><p>All data and imagery are illustrative. No real dispatches or verified deliveries. Built with ChatGPT, Google Gemini and Claude; the allocator is deterministic.</p></footer>
-<script type="module" src="./photo-story.v11.mjs?v=20"></script>
+<script type="module" src="./photo-story.v11.mjs?v=21"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@ The recompute workflow treats committed allocations as locked, subtracts their q
 
 - Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
 
-This repository holds build v20. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
+This repository holds build v21. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
 
 - Live site (landing and story): https://kniggukniggu-droid.github.io/supplyrelay/
 - Allocation workspace: https://kniggukniggu-droid.github.io/supplyrelay/workspace.html
