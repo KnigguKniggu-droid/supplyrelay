@@ -32,7 +32,7 @@ The recompute workflow treats committed allocations as locked, subtracts their q
 
 - Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
 
-The hosted demo below still serves an earlier build (v11). This repository holds the current version. To see the current version, run it locally as described under "Running and demonstrating".
+This repository holds build v12. The hosted demo below is published separately and can lag behind it. Page links on a v12 site carry `?v=12`. To run v12 yourself, follow "Running and demonstrating".
 
 - Photorealistic exploded-view landing and live story: https://supplyrelay-community.kartikeya123.chatgpt.site
 - Direct allocation workspace: https://supplyrelay-community.kartikeya123.chatgpt.site/workspace.html
