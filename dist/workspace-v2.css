@@ -411,3 +411,6 @@ body{font-synthesis:none}
  #export-plan { width:44px; min-width:44px; padding:0; justify-content:center; gap:0 }
  #export-plan>span:last-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 }
+
+/* The sticky top bar must not cover a focused control when the browser scrolls it into view. */
+@media (min-width:951px) { html { scroll-padding-block-start:88px } }
