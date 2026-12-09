@@ -5,8 +5,8 @@
   "type": "module",
   "description": "An explainable community essentials allocation workbench.",
   "scripts": {
-    "test": "node --test tests/engine.test.mjs",
-    "check": "node --check dist/workspace-v2.mjs && node --check dist/engine.mjs && node --check dist/demo.mjs && node --check dist/photo-story.mjs && node --check dist/photo-story.v11.mjs"
+    "test": "node --test tests/engine.test.mjs tests/workspace.test.mjs",
+    "check": "node --check dist/workspace-v2.mjs && node --check dist/engine.mjs && node --check dist/workspace-core.mjs && node --check dist/demo.mjs && node --check dist/photo-story.mjs && node --check dist/photo-story.v11.mjs"
   },
   "engines": {
     "node": ">=20"

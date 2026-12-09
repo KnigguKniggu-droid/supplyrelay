@@ -1,4 +1,17 @@
-import { ITEMS, seedState, solve, validateState } from './engine.mjs';
+import { ITEMS, seedState, solve } from './engine.mjs';
+import {
+  STORAGE_KEY,
+  applyEdit,
+  commitPlanned,
+  itemLabel,
+  loadState,
+  markDelivered,
+  planCsv,
+  plannedLines,
+  strandedLines,
+  toggleOutage,
+  toggleVehicle,
+} from './workspace-core.mjs?v=14';
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}) => Object.assign(document.createElement(tag), attrs);
 const esc = (v) =>
@@ -7,7 +20,6 @@ const esc = (v) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
   );
 const items = Object.keys(ITEMS);
-const itemLabel = (k) => ITEMS[k]?.label || k;
 const cu = (k) => ITEMS[k]?.cu || 1;
 const icons = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -33,19 +45,14 @@ const icon = (k) =>
   (icons[k] || icons.box) +
   '</svg>';
 document.querySelectorAll('[data-icon]').forEach((n) => (n.innerHTML = icon(n.dataset.icon)));
-const STORAGE = 'supplyrelay-workspace-v1';
-let state;
+let saved = null;
 try {
-  state = JSON.parse(localStorage.getItem(STORAGE)) || seedState();
-  const test = solve(state);
-  if (!test.metrics) throw new Error();
-} catch {
-  state = seedState();
-}
+  saved = localStorage.getItem(STORAGE_KEY);
+} catch {}
+let { state } = loadState(saved);
 const pageNames = ['studio', 'requests', 'resources', 'dispatch', 'method'];
 let page = pageNames.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio',
   mode = 'priority',
-  selected = null,
   previous = null,
   shockMessage = '',
   toastTimer,
@@ -55,7 +62,7 @@ let page = pageNames.includes(location.hash.slice(1)) ? location.hash.slice(1) :
   routeObserver = null;
 const persist = () => {
   try {
-    localStorage.setItem(STORAGE, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {}
 };
 const urgency = (n) => (n === 3 ? 'Critical' : n === 2 ? 'High' : 'Standard');
@@ -98,15 +105,9 @@ function route(target, writeHistory = true) {
   if (!pageNames.includes(target)) return;
   closeDialog();
   page = target;
-  selected = null;
   if (writeHistory && location.hash !== '#' + target) history.pushState({}, '', '#' + target);
   render();
   window.scrollTo({ top: 0, behavior: 'auto' });
-}
-function grouped(plan) {
-  const out = {};
-  for (const r of state.requests) out[r.id] = plan.lines.filter((l) => l.requestId === r.id);
-  return out;
 }
 function getReq(id) {
   return state.requests.find((r) => r.id === id);
@@ -150,7 +151,7 @@ function panelHead(title, sub, action = '') {
 }
 // Commitments are never reassigned, so say when one now sits on an offline vehicle.
 function strandedNotice() {
-  const lines = state.committed.filter((l) => l.status === 'dispatched' && getVeh(l.vehicleId)?.active === false);
+  const lines = strandedLines(state);
   if (!lines.length) return '';
   const names = (ids) => [...new Set(ids)].join(', ');
   return (
@@ -1047,26 +1048,22 @@ function formVehicle(id) {
       '<button type="submit" class="button primary">Save vehicle</button></div></form>'
   );
 }
-function mutate(fn, msg) {
-  previous = solve(state, mode);
-  fn();
+// Keeps the plan from before a fleet change, so the page can show what moved.
+function changeFleet(change) {
+  const before = solve(state, mode);
+  const message = change(state);
+  if (!message) return false;
+  previous = before;
   persist();
-  shockMessage = msg || '';
+  shockMessage = message;
   render();
-  if (msg) notify(msg);
-}
-function toggleVehicle(id) {
-  let v = getVeh(id);
-  if (!v) return;
-  mutate(
-    () => (v.active = !v.active),
-    v.active ? v.name + ' taken offline. Plan recalculated.' : v.name + ' restored. Plan recalculated.'
-  );
+  notify(message);
+  return true;
 }
 function commit(id = null) {
   pendingCommitId = id;
   const plan = solve(state, mode);
-  const wanted = plan.lines.filter((l) => l.status === 'planned' && (!id || l.requestId === id));
+  const wanted = plannedLines(plan, id);
   if (!wanted.length) {
     notify('Nothing to dispatch.');
     return;
@@ -1094,42 +1091,7 @@ function commit(id = null) {
   );
 }
 function exportPlan() {
-  const plan = solve(state, mode);
-  const rows = [
-    ['recipient', 'vehicle', 'item', 'quantity', 'cargo_units', 'status', 'reason'],
-    ...plan.lines.map((l) => [
-      getReq(l.requestId)?.name || l.requestId,
-      labelVehicle(l.vehicleId),
-      itemLabel(l.item),
-      l.qty,
-      l.cu,
-      l.status,
-      l.reason,
-    ]),
-    ...plan.unmet.map((l) => [
-      getReq(l.requestId)?.name || l.requestId,
-      '',
-      itemLabel(l.item),
-      l.qty,
-      0,
-      'unmet',
-      l.reason,
-    ]),
-  ];
-  const csv = rows
-    .map((r) =>
-      r
-        .map(
-          (v) =>
-            '"' +
-            String(v ?? '')
-              .replace(/^(\s*[=+\-@]|[\t\r\n])/, "'$1")
-              .replaceAll('"', '""') +
-            '"'
-        )
-        .join(',')
-    )
-    .join('\n');
+  const csv = planCsv(state, solve(state, mode));
   const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = el('a', { href: u, download: 'supplyrelay-allocation.csv' });
   a.click();
@@ -1190,19 +1152,11 @@ document.addEventListener('click', (e) => {
       formVehicle(id);
       break;
     case 'toggle-vehicle':
-      toggleVehicle(id);
+      changeFleet((s) => toggleVehicle(s, id));
       break;
-    case 'shock': {
-      const off = state.vehicles.filter((x) => !x.active);
-      if (off.length > 1) {
-        mutate(() => off.forEach((x) => (x.active = true)), off.length + ' vehicles restored. Plan recalculated.');
-        break;
-      }
-      let v = off[0] || [...state.vehicles].sort((x, y) => y.capacity - x.capacity)[0];
-      if (v) toggleVehicle(v.id);
-      else notify('No fleet vehicles available.');
+    case 'shock':
+      if (!changeFleet(toggleOutage)) notify('No fleet vehicles available.');
       break;
-    }
     case 'dismiss-shock':
       shockMessage = '';
       previous = null;
@@ -1215,26 +1169,20 @@ document.addEventListener('click', (e) => {
       commit(id);
       break;
     case 'commit-confirm': {
-      let lines = solve(state, mode).lines.filter(
-        (l) => l.status === 'planned' && (!pendingCommitId || l.requestId === pendingCommitId)
-      );
-      state.committed.push(...lines.map((l) => ({ ...l, status: 'dispatched' })));
+      const lines = commitPlanned(state, mode, pendingCommitId);
       persist();
       closeDialog();
       render();
       notify(unit(sum(lines)) + ' units committed.');
       break;
     }
-    case 'deliver': {
-      const l = state.committed.find((l) => l.id === id);
-      if (l) {
-        l.status = 'delivered';
+    case 'deliver':
+      if (markDelivered(state, id)) {
         persist();
         render();
         notify('Delivery marked confirmed locally.');
       }
       break;
-    }
     case 'close-dialog':
       e.preventDefault();
       closeDialog();
@@ -1262,47 +1210,14 @@ document.addEventListener('click', (e) => {
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'edit-form') return;
   e.preventDefault();
-  const f = e.target,
-    data = new FormData(f),
-    v = (k) => String(data.get(k) || ''),
-    num = (k) => Number(data.get(k)),
-    err = $('#form-error');
+  const f = e.target;
   if (!f.reportValidity()) return;
-  const backup = JSON.parse(JSON.stringify(state));
   try {
-    if (f.dataset.form === 'request') {
-      if (v('start') >= v('end')) throw Error('Receiving end time must be after the start time.');
-      const demand = Object.fromEntries(items.map((k) => [k, num('item-' + k)]));
-      if (!Object.values(demand).some((x) => x > 0)) throw Error('Enter at least one requested item.');
-      if (!v('name').trim()) throw Error('Enter an organization name.');
-      const r = {
-        id: f.dataset.id || 'R-' + Date.now().toString(36).toUpperCase(),
-        name: v('name').trim(),
-        zone: v('zone'),
-        urgency: num('urgency'),
-        submitted: v('submitted'),
-        start: v('start'),
-        end: v('end'),
-        demand,
-      };
-      const old = getReq(r.id);
-      if (old) Object.assign(old, r);
-      else state.requests.push(r);
-    } else if (f.dataset.form === 'inventory') {
-      for (const k of items) state.inventory[k] = num('item-' + k);
-    } else {
-      if (v('start') >= v('end')) throw Error('Shift end time must be after the start time.');
-      if (!v('name').trim()) throw Error('Enter a vehicle name.');
-      Object.assign(getVeh(f.dataset.id), {
-        name: v('name').trim(),
-        zone: v('zone'),
-        capacity: num('capacity'),
-        active: v('active') === 'yes',
-        start: v('start'),
-        end: v('end'),
-      });
-    }
-    validateState(state);
+    state = applyEdit(
+      state,
+      { kind: f.dataset.form, id: f.dataset.id, newId: 'R-' + Date.now().toString(36).toUpperCase() },
+      Object.fromEntries(new FormData(f))
+    );
     previous = null;
     shockMessage = '';
     persist();
@@ -1310,8 +1225,7 @@ document.addEventListener('submit', (e) => {
     render();
     notify('Changes saved. Plan recalculated.');
   } catch (ex) {
-    state = backup;
-    err.textContent = ex.message;
+    $('#form-error').textContent = ex.message;
   }
 });
 $('#reset-demo').addEventListener('click', () =>
