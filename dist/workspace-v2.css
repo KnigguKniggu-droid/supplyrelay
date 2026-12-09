@@ -423,3 +423,6 @@ body{font-synthesis:none}
  .data-table td:first-child { background:var(--surface) }
  .data-table th:first-child { background:var(--paper); z-index:2 }
 }
+
+/* Reserve the page area until the first render so the footer does not jump. */
+.page:empty{min-height:100svh}

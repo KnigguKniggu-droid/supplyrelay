@@ -530,17 +530,17 @@ function renderStudio(plan, both) {
     '<section class="ops-workflow" aria-label="Distribution workflow"><div class="ops-workflow-head"><span>Distribution workflow</span><span>Current sample plan: ' +
     (mode === 'priority' ? 'Urgency first' : 'First come first served') +
     '</span></div><div class="ops-stages">' +
-    '<button class="ops-stage" data-page="resources" type="button"><img src="./film/depot-exploded-480.webp" srcset="./film/depot-exploded-480.webp 480w, ./film/depot-exploded-800.webp 800w" sizes="140px" alt="" loading="lazy" decoding="async"><span class="ops-stage-copy"><small>Supply depot</small><b>' +
+    '<button class="ops-stage" data-page="resources" type="button"><img src="./film/depot-exploded-480.webp" width="480" height="270" srcset="./film/depot-exploded-480.webp 480w, ./film/depot-exploded-800.webp 800w" sizes="140px" alt="" loading="lazy" decoding="async"><span class="ops-stage-copy"><small>Supply depot</small><b>' +
     unit(stock) +
     ' <span>stock units</span></b><span>' +
     unit(state.vehicles.filter((v) => v.active).length) +
     ' available vehicles</span><strong>Manage stock & fleet</strong></span></button>' +
-    '<button class="ops-stage" data-page="requests" type="button"><img src="./film/hub-exploded-480.webp" srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w" sizes="140px" alt="" loading="lazy" decoding="async"><span class="ops-stage-copy"><small>Community hub</small><b>' +
+    '<button class="ops-stage" data-page="requests" type="button"><img src="./film/hub-exploded-480.webp" width="480" height="270" srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w" sizes="140px" alt="" loading="lazy" decoding="async"><span class="ops-stage-copy"><small>Community hub</small><b>' +
     unit(m.requested) +
     ' <span>requested units</span></b><span>' +
     unit(state.requests.length) +
     ' recipient requests</span><strong>Review demand</strong></span></button>' +
-    '<button class="ops-stage" data-page="dispatch" type="button"><img src="./film/homes-exploded-480.webp" srcset="./film/homes-exploded-480.webp 480w, ./film/homes-exploded-800.webp 800w" sizes="140px" alt="" loading="lazy" decoding="async"><span class="ops-stage-copy"><small>Receiving neighborhood</small><b>' +
+    '<button class="ops-stage" data-page="dispatch" type="button"><img src="./film/homes-exploded-480.webp" width="480" height="246" srcset="./film/homes-exploded-480.webp 480w, ./film/homes-exploded-800.webp 800w" sizes="140px" alt="" loading="lazy" decoding="async"><span class="ops-stage-copy"><small>Receiving neighborhood</small><b>' +
     unit(m.allocated) +
     ' <span>assigned units</span></b><span>' +
     unit(reserved + delivered) +
