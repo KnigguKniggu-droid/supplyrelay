@@ -14,7 +14,7 @@ SupplyRelay is a working browser-based prototype for neighborhood mutual-aid gro
 2. Switch between **Urgency first** and **First come first served**. Critical demand covered goes from 126 of 128 to 36 of 128. Open **see why** to read the reason each request is still waiting.
 3. Press **Review & dispatch** to lock the plan, then **Simulate van outage**. Locked lines stay exactly as they were and only open requests are replanned.
 
-The workspace also has a five-step guide at the top of the page. The [landing page](https://kniggukniggu-droid.github.io/supplyrelay/) shows the same scenario as a short scroll story.
+A one-page [project brief](docs/supplyrelay-brief.pdf) summarizes the idea, the sample results and the limits. The workspace also has a five-step guide at the top of the page. The [landing page](https://kniggukniggu-droid.github.io/supplyrelay/) shows the same scenario as a short scroll story.
 
 ## The problem
 

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SupplyRelay: one-page project brief</title>
+<link rel="stylesheet" href="../dist/fonts/relay-type.css">
+<style>
+@page{size:Letter;margin:0}
+*{box-sizing:border-box}
+:root{--ink:#1d332b;--muted:#4b5c54;--green:#28463d;--paper:#f4f2ec;--rule:#c9cdc4}
+body{margin:0;width:8.5in;height:11in;background:var(--paper);color:var(--ink);font:9.6pt/1.36 var(--body);display:flex;flex-direction:column}
+header{display:grid;grid-template-columns:1fr 3.6in;gap:.3in;padding:.4in .6in .15in;align-items:end}
+.kicker{font-size:9pt;color:var(--muted);letter-spacing:.01em}
+h1{font:400 28pt/1.05 var(--display);letter-spacing:-.025em;margin:.08in 0 .12in}
+.lede{margin:0;font-size:10.8pt;line-height:1.4;color:#30463d}
+.hero{height:1.7in;background:url(../dist/film/aerial-1200.webp) center/cover;border-radius:2px}
+main{padding:.1in .6in 0;display:grid;grid-template-columns:1fr 1fr;gap:.15in .4in;flex:1}
+h2{font:700 9.5pt var(--body);letter-spacing:.02em;text-transform:uppercase;color:var(--green);margin:0 0 .06in;padding-bottom:.04in;border-bottom:1px solid var(--rule)}
+p{margin:0 0 .07in}ul,ol{margin:0;padding-left:.17in}li{margin:0 0 .03in}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:10pt}
+th,td{text-align:left;padding:.03in .06in .03in 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--muted)}td.n,th.n{text-align:right}
+.big{font:400 15pt var(--display)}
+footer{padding:.1in .6in .22in;font-size:8.5pt;color:var(--muted);border-top:1px solid var(--rule);margin:0 .6in;padding-inline:0;display:grid;gap:.03in}
+a{color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="kicker">TechArenaX Vibe Coding Challenge, Season 01 · Connect Communities · Community Support &amp; Collaboration</div>
+    <h1>SupplyRelay</h1>
+    <p class="lede">Turn community donations into accountable, feasible deliveries. A browser-based planning tool that shows who gets served, who waits, and why, using fictional sample data.</p>
+  </div>
+  <div class="hero" role="img" aria-label="A wooden shipping crate opened to show a warehouse, a community hub and homes."></div>
+</header>
+<main>
+  <section>
+    <h2>The problem</h2>
+    <p>A donated box is not a delivered box. A volunteer organizer has to reconcile what is in stock, where it can go, when someone can receive it, how it travels, and which needs are most urgent. A first-come, first-served list can leave a later urgent request behind even when another feasible plan exists.</p>
+  </section>
+  <section>
+    <h2>What it does</h2>
+    <ul>
+      <li>Builds an urgency-aware plan within stock, zone, time window and vehicle capacity, and compares it with first come first served.</li>
+      <li>Explains every unmet request instead of hiding it.</li>
+      <li>Replans after a van outage while keeping committed dispatches locked.</li>
+      <li>Prints load sheets, exports CSV, and keeps work in the browser only.</li>
+    </ul>
+  </section>
+  <section class="full">
+    <h2>What the sample scenario shows (180 stock units, 279 requested units, 5 vehicles)</h2>
+    <table>
+      <tr><th>Policy</th><th class="n">Critical units assigned</th><th class="n">All units assigned</th><th class="n">Cargo units used</th></tr>
+      <tr><td>Urgency first</td><td class="n"><span class="big">126</span> / 128 (98.4%)</td><td class="n">139</td><td class="n">246 / 246</td></tr>
+      <tr><td>First come first served</td><td class="n"><span class="big">36</span> / 128 (28.1%)</td><td class="n">160</td><td class="n">244 / 246</td></tr>
+    </table>
+    <p style="margin-top:.07in">Urgency first covers 70.3 percentage points more critical demand but assigns fewer units overall. Taking South Van offline with nothing locked moves critical coverage from 126 to 110 of 128; dispatched lines stay locked and only open requests move. These are results on a fictional scenario, not a field trial.</p>
+  </section>
+  <section>
+    <h2>How the allocator decides</h2>
+    <ol>
+      <li>Reserve lines that are already committed.</li>
+      <li>Order requests by urgency then arrival time (or arrival time only for the baseline).</li>
+      <li>Keep only active vehicles that serve the zone and overlap the receiving window.</li>
+      <li>Assign the most that stock and vehicle capacity allow, local vans before flexible ones.</li>
+      <li>Give every leftover request a reason.</li>
+    </ol>
+    <p style="margin-top:.06in">Deterministic code: same inputs, same plan. No model, API key or server.</p>
+  </section>
+  <section>
+    <h2>How it is built</h2>
+    <ul>
+      <li>Static HTML, CSS and JavaScript. No framework, database or login.</li>
+      <li>Three modules: <b>engine</b> (validate and solve), <b>workspace</b> (commit, deliver, cancel, move, outage, load sheets, CSV) and a <b>story</b> page (scroll-driven photographic tour, with a static layout for phones and reduced motion).</li>
+      <li>55 automated tests, including 200 randomized scenarios and a 2,400-action random walk.</li>
+      <li>Original generated illustrations of a fictional district; Lenis for scrolling.</li>
+    </ul>
+  </section>
+  <section class="full">
+    <h2>Limits</h2>
+    <p>Everything is simulated. No live tracking, route optimization, real deliveries or real-world impact is claimed. One browser, no accounts or sync. A coordinator still has to verify real availability, safe transport and delivery. Built with ChatGPT, Google Gemini and Claude assisting; the working app uses no AI model.</p>
+  </section>
+</main>
+<footer>
+  <div><b>Try it:</b> <a href="https://kniggukniggu-droid.github.io/supplyrelay/workspace.html">kniggukniggu-droid.github.io/supplyrelay/workspace.html</a> (follow the five-step guide at the top)</div>
+  <div><b>Story page:</b> <a href="https://kniggukniggu-droid.github.io/supplyrelay/">kniggukniggu-droid.github.io/supplyrelay</a> · <b>Source:</b> <a href="https://github.com/KnigguKniggu-droid/supplyrelay">github.com/KnigguKniggu-droid/supplyrelay</a></div>
+</footer>
+</body>
+</html>
