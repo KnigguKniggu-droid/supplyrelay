@@ -85,6 +85,12 @@ const persist = () => {
 const urgency = (n) => (n === 3 ? 'Critical' : n === 2 ? 'High' : 'Standard');
 const urgencyClass = (n) => (n === 3 ? 'critical' : n === 2 ? 'high' : 'standard');
 const unit = (n) => Number(n || 0).toLocaleString('en-US');
+// "1 Blanket", "2 Blankets": every item label is a plural noun, so drop the s for a count of one.
+const qtyLabel = (qty, item) => {
+  const label = itemLabel(item);
+  return unit(qty) + ' ' + (Number(qty) === 1 ? label.replace(/s$/, '') : label);
+};
+const unitsWord = (n) => unit(n) + (Number(n) === 1 ? ' unit' : ' units');
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const exactPct = (a, b) => (b ? ((a / b) * 100).toFixed(1) : '0.0');
 const reqTotal = (r) => items.reduce((n, k) => n + Number(r.demand[k] || 0), 0);
@@ -359,7 +365,7 @@ function disruptionDiff(oldPlan, newPlan) {
     panelHead(
       'Reallocation audit',
       'Changes to assigned units since the previous fleet state.',
-      '<span class="muted">' + unit(sum(state.committed)) + ' units locked</span>'
+      '<span class="muted">' + unitsWord(sum(state.committed)) + ' locked</span>'
     ) +
     (changes.length
       ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>Recipient</th><th>Urgency</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>' +
@@ -516,9 +522,7 @@ function unmetRows(issues) {
         '<div class="issue-row"><div><b>' +
         esc(getReq(i.requestId)?.name || i.requestId) +
         '</b><small>' +
-        unit(i.qty) +
-        ' ' +
-        esc(itemLabel(i.item)) +
+        esc(qtyLabel(i.qty, i.item)) +
         ': ' +
         esc(i.reason) +
         '</small></div></div>'
@@ -650,7 +654,8 @@ function renderStudio(plan, both) {
     (issues.length
       ? '<button type="button" class="text-button summary-jump" data-action="show-unmet">' +
         unit(issues.length) +
-        ' unmet lines: see why</button>'
+        (issues.length === 1 ? ' unmet line' : ' unmet lines') +
+        ': see why</button>'
       : '<span>0 unmet item lines</span>') +
     '</div><div><span>Cargo capacity used</span><strong>' +
     unit(m.usedCU) +
@@ -681,8 +686,8 @@ function renderStudio(plan, both) {
       '<span class="network-key"><i></i> Assigned connections</span>'
     ) +
     '<div class="flow-canvas"><svg class="route-layer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg><div class="flow-col inventory-col"><div class="flow-column-title">Supply stock <span>' +
-    unit(Object.values(state.inventory).reduce((a, b) => a + b, 0)) +
-    ' units</span></div>' +
+    unitsWord(Object.values(state.inventory).reduce((a, b) => a + b, 0)) +
+    '</span></div>' +
     itemRows +
     '</div><div class="connector-column" aria-hidden="true"></div><div class="flow-col request-col"><div class="flow-column-title">Recipient requests <span>' +
     unit(showAllRequests ? sorted.length : Math.min(4, sorted.length)) +
@@ -735,13 +740,13 @@ function renderStudio(plan, both) {
         (diffPP >= 0 ? '+' : '') +
         diffPP.toFixed(1) +
         ' percentage points compared with first come first served. It assigns ' +
-        unit(priority.allocated) +
-        ' units overall versus ' +
+        unitsWord(priority.allocated) +
+        ' overall versus ' +
         unit(fifo.allocated) +
         '.') +
     '</p></section>' +
     '<div class="section-grid"><section class="panel" id="unmet" tabindex="-1">' +
-    panelHead('Unmet requests', issues.length + ' item lines with remaining need.') +
+    panelHead('Unmet requests', issues.length + (issues.length === 1 ? ' item line' : ' item lines') + ' with remaining need.') +
     '<div class="issue-list">' +
     (issueRows || '<div class="empty">' + (state.requests.length ? 'All demand is assigned.' : 'No requests to plan yet.') + '</div>') +
     '</div>' +
@@ -936,7 +941,7 @@ function loadSheetSection() {
                 '</b></td><td>' +
                 esc(request.zone) +
                 '</td><td>' +
-                lines.map((l) => unit(l.qty) + ' ' + esc(itemLabel(l.item))).join('<br>') +
+                lines.map((l) => esc(qtyLabel(l.qty, l.item))).join('<br>') +
                 '</td><td class="sheet-box"><span aria-hidden="true"></span></td></tr>'
             )
             .join('') +
@@ -1091,9 +1096,7 @@ function inspect(id) {
         .map(
           (l) =>
             '<div class="receipt"><div><b>' +
-            unit(l.qty) +
-            ' ' +
-            esc(itemLabel(l.item)) +
+            esc(qtyLabel(l.qty, l.item)) +
             '</b><small>' +
             esc(labelVehicle(l.vehicleId)) +
             ' · ' +
@@ -1110,9 +1113,7 @@ function inspect(id) {
         .map(
           (l) =>
             '<div class="receipt unmet"><b>' +
-            unit(l.qty) +
-            ' ' +
-            esc(itemLabel(l.item)) +
+            esc(qtyLabel(l.qty, l.item)) +
             '</b><p>' +
             esc(l.reason) +
             '</p></div>'
@@ -1317,9 +1318,7 @@ function confirmCancel(id) {
   openDialog(
     'Cancel this dispatch?',
     '<p>' +
-      unit(line.qty) +
-      ' ' +
-      esc(itemLabel(line.item)) +
+      esc(qtyLabel(line.qty, line.item)) +
       ' for ' +
       esc(getReq(line.requestId)?.name || line.requestId) +
       ' on ' +
@@ -1339,9 +1338,7 @@ function confirmMove(id) {
   const targets = moveTargets(state, id);
   const load =
     '<p>' +
-    unit(line.qty) +
-    ' ' +
-    esc(itemLabel(line.item)) +
+    esc(qtyLabel(line.qty, line.item)) +
     ' for ' +
     esc(request?.name || line.requestId) +
     ' (' +
@@ -1492,7 +1489,7 @@ document.addEventListener('click', (e) => {
       persist();
       closeDialog();
       render();
-      notify(unit(sum(lines)) + ' units committed.');
+      notify(unitsWord(sum(lines)) + ' committed.');
       break;
     }
     case 'deliver':
@@ -1520,7 +1517,7 @@ document.addEventListener('click', (e) => {
         shockMessage = '';
         persist();
         render();
-        notify(unit(line.qty) + ' units released. Plan recalculated.');
+        notify(unitsWord(line.qty) + ' released. Plan recalculated.');
       }
       break;
     }
@@ -1536,7 +1533,7 @@ document.addEventListener('click', (e) => {
         persist();
         render();
         $('#page').focus();
-        notify(unit(line.qty) + ' units moved to ' + labelVehicle(line.vehicleId) + '.');
+        notify(unitsWord(line.qty) + ' moved to ' + labelVehicle(line.vehicleId) + '.');
       }
       break;
     }
