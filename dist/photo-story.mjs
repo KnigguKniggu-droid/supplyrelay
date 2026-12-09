@@ -43,8 +43,10 @@ function update(p){
  const intro=pose(836,470.5,fit,W*.5,H*.51);
  const overview=pose(836,470.5,fit*.96,W*.5,H*.43);
  const gutter=clamp(W*.046,24,72),canvasInset=Math.max(0,(W-1600)/2),copyWidth=W<=1030?clamp(W*.35,252,330):clamp(W*.306,270,430),left=canvasInset+gutter+copyWidth+24,right=W-canvasInset-gutter*.65;
- const focus=(i)=>{const m=moduleData[i],s=Math.min((right-left)*.97/m.w,H*.79/m.h);return pose(m.end[0],m.end[1],s,(left+right)/2,H*.53)};
- let cam=interpolate(intro,overview,e);cam=interpolate(cam,focus(0),zoom);cam=interpolate(cam,focus(1),toHub);cam=interpolate(cam,focus(2),toHomes);cam.s*=1-.16*Math.max(Math.sin(Math.PI*toHub),Math.sin(Math.PI*toHomes));
+ // Each building gets a second, closer move: after it is framed whole, the camera pushes toward the part the copy talks about (loading bays, glazed hall, front doors).
+ const detail=[[330,575],[847,558],[1395,557]],grow=[.13,.26,.24],dive=[ramp(p,.34,.45),ramp(p,.575,.68),ramp(p,.85,.97)];
+ const focus=(i,d=0)=>{const m=moduleData[i],s=Math.min((right-left)*.97/m.w,H*.79/m.h)*(1+grow[i]*(W<1500?.5:1)*d);return pose(lerp(m.end[0],detail[i][0],d),lerp(m.end[1],detail[i][1],d),s,lerp((left+right)/2,left+(right-left)*.55,d),lerp(H*.53,H*.55,d))};
+ let cam=interpolate(intro,overview,e);cam=interpolate(cam,focus(0,dive[0]),zoom);cam=interpolate(cam,focus(1,dive[1]),toHub);cam=interpolate(cam,focus(2,dive[2]),toHomes);cam.s*=1-.16*Math.max(Math.sin(Math.PI*toHub),Math.sin(Math.PI*toHomes));
  // Minimal pointer motion is a depth illusion, not rotation of a synthetic 3D object.
  const motionGain=zoom*.65;const tx=cam.sx-cam.cx*cam.s+hx*3.5*motionGain,ty=cam.sy-cam.cy*cam.s+hy*2.5*motionGain;
  world.style.transform='translate3d('+tx.toFixed(3)+'px,'+ty.toFixed(3)+'px,0) scale('+cam.s.toFixed(5)+')';
