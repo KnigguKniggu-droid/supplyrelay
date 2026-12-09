@@ -42,7 +42,8 @@
   </main>
 </div>
 <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="toast" class="toast" aria-hidden="true" hidden></div>
+<div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
 <script>setTimeout(function(){var p=document.getElementById("page");if(p&&!p.children.length){p.style.minHeight="0";document.getElementById("load-fail").hidden=false}},5000)</script>
 <script type="module" src="./workspace-v2.mjs?v=31"></script>
 </body>

@@ -111,6 +111,11 @@ const notify = (msg) => {
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (t.hidden = true), 3600);
+  // The toast is display:none until it shows, and screen readers often skip a live region that appears with its text.
+  // This one is always in the page, so the message is announced reliably.
+  const sr = $('#sr-status');
+  sr.textContent = '';
+  setTimeout(() => (sr.textContent = msg), 60);
 };
 const badge = (n) => '<span class="priority-label ' + urgencyClass(n) + '">' + urgency(n) + '</span>';
 const statusPill = (s) =>
@@ -231,13 +236,16 @@ function render() {
   });
   $('#nav-count').textContent = state.requests.length;
   showActiveTab();
-  $('#breadcrumb').textContent = {
+  const pageTitle = {
     studio: 'Distribution plan',
     requests: 'Requests',
     resources: 'Fleet & inventory',
     dispatch: 'Dispatch log',
     method: 'How it works',
   }[page];
+  $('#breadcrumb').textContent = pageTitle;
+  // Each view gets its own tab title so a screen reader announces the change when someone moves between pages.
+  document.title = pageTitle + ' · SupplyRelay';
   const both = plans(),
     plan = both[mode];
   if (routeObserver) {

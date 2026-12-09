@@ -510,3 +510,6 @@ body{font-synthesis:none}
  .card-table .row-actions .text-button { min-height:44px }
  .card-table .progress-track { margin-top:4px }
 }
+
+/* Text for screen readers only. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
