@@ -7,6 +7,8 @@ import {
   filledRequests,
   itemLabel,
   loadState,
+  moveDispatch,
+  moveTargets,
   markDelivered,
   planCsv,
   plannedLines,
@@ -186,7 +188,7 @@ function strandedNotice() {
     esc(names(lines.map((l) => labelVehicle(l.vehicleId)))) +
     '</b><span>Waiting: ' +
     esc(names(lines.map((l) => getReq(l.requestId)?.name || l.requestId))) +
-    '. These lines stay locked and still count as assigned. Arrange another way to deliver them, or restore the vehicle. If the cargo never left, cancel the dispatch in the dispatch log so the plan can reassign it.' +
+    '. These lines stay locked and still count as assigned. Restore the vehicle, move a load that can be transferred, or cancel a dispatch that never left.' +
     (others ? ' ' + unit(others) + (others === 1 ? ' other committed unit is' : ' other committed units are') + ' not affected.' : '') +
     '</span></div>' +
     (page === 'dispatch' ? '' : '<button type="button" class="button ghost" data-page="dispatch"><span>Open dispatch log</span></button>') +
@@ -834,6 +836,9 @@ function renderDispatch(plan) {
         (l.status === 'delivered'
           ? '<button type="button" class="text-button" data-action="undo-delivery" data-id="' + esc(l.id) + '">Undo delivery</button>'
           : button('Confirm delivery', 'deliver', 'ghost', 'check', 'data-id="' + esc(l.id) + '"') +
+            (getVeh(l.vehicleId)?.active === false
+              ? '<button type="button" class="text-button" data-action="move-line" data-id="' + esc(l.id) + '">Move load</button>'
+              : '') +
             '<button type="button" class="text-button" data-action="cancel-line" data-id="' +
             esc(l.id) +
             '">Cancel dispatch</button>') +
@@ -901,10 +906,10 @@ function renderMethod() {
     ) +
     '<section class="panel method-panel">' +
     panelHead('Allocation rules', '') +
-    '<div class="method-grid"><article><h3>Check feasibility</h3><p>Require vehicle and recipient time-window overlap and compatible zones. Exclude offline vehicles from new allocations.</p></article><article><h3>Respect constraints</h3><p>For each eligible line, cap by remaining demand, inventory and cargo capacity. Cargo units are illustrative volume weights.</p></article><article><h3>Prioritize need</h3><p>In urgency-aware mode, critical requests come first; ties use submission time. Compare with first-come-first-served using the same inputs.</p></article><article><h3>Commit & adapt</h3><p>Dispatched or delivered lines reserve inventory and capacity. If a vehicle becomes unavailable, recompute only the uncommitted plan. Only the coordinator can cancel a dispatch.</p></article></div></section>' +
+    '<div class="method-grid"><article><h3>Check feasibility</h3><p>Require vehicle and recipient time-window overlap and compatible zones. Exclude offline vehicles from new allocations.</p></article><article><h3>Respect constraints</h3><p>For each eligible line, cap by remaining demand, inventory and cargo capacity. Cargo units are illustrative volume weights.</p></article><article><h3>Prioritize need</h3><p>In urgency-aware mode, critical requests come first; ties use submission time. Compare with first-come-first-served using the same inputs.</p></article><article><h3>Commit & adapt</h3><p>Dispatched or delivered lines reserve inventory and capacity. If a vehicle becomes unavailable, recompute only the uncommitted plan. Only the coordinator can move or cancel a dispatch.</p></article></div></section>' +
     '<section class="panel method-panel">' +
     panelHead('Scope and limitations', '') +
-    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Deterministic cargo- and availability-aware matching, policy comparison, and explainable blockers</li><li>Simulated disruption, recomputation, local audit log and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=14" download>Download source</a></p></div></section>'
+    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Deterministic cargo- and availability-aware matching, policy comparison, and explainable blockers</li><li>Simulated disruption, recomputation, local audit log and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=14" download>Download source</a></p></div></section>'
   );
 }
 function openDialog(title, body, footer = '') {
@@ -1189,6 +1194,57 @@ function confirmCancel(id) {
       '</div>'
   );
 }
+function confirmMove(id) {
+  const line = strandedLines(state).find((entry) => entry.id === id);
+  if (!line) return;
+  pendingLineId = id;
+  const request = getReq(line.requestId);
+  const targets = moveTargets(state, id);
+  const load =
+    '<p>' +
+    unit(line.qty) +
+    ' ' +
+    esc(itemLabel(line.item)) +
+    ' for ' +
+    esc(request?.name || line.requestId) +
+    ' (' +
+    unit(line.cu) +
+    ' cargo units) are on ' +
+    esc(labelVehicle(line.vehicleId)) +
+    ', which is offline.</p>';
+  if (!targets.length) {
+    openDialog(
+      'No vehicle can take this load',
+      load +
+        '<p>No active vehicle serves ' +
+        esc(request.zone) +
+        ' between ' +
+        esc(request.start) +
+        ' and ' +
+        esc(request.end) +
+        ' with enough free cargo space. Cancel the dispatch to let the plan reassign what it can, or add a vehicle.</p>',
+      '<div class="dialog-footer">' + button('Close', 'close-dialog', 'ghost') + '</div>'
+    );
+    return;
+  }
+  openDialog(
+    'Move this load?',
+    load +
+      '<div class="move-target">' +
+      select(
+        'New vehicle',
+        'move-target',
+        targets[0].vehicle.id,
+        targets.map(({ vehicle, free }) => [vehicle.id, vehicle.name + ', ' + unit(free) + ' cargo units free'])
+      ) +
+      '</div>' +
+      '<p class="muted">Do this only if the cargo can actually be transferred. The line stays dispatched. This is a local demonstration and no real transport is affected.</p>',
+    '<div class="dialog-footer">' +
+      button('Keep as is', 'close-dialog', 'ghost') +
+      button('Move load', 'move-confirm', 'primary', 'check') +
+      '</div>'
+  );
+}
 function removeControl(kind, id) {
   const locked = state.committed.some((line) => (kind === 'request' ? line.requestId : line.vehicleId) === id);
   return locked
@@ -1328,6 +1384,22 @@ document.addEventListener('click', (e) => {
         persist();
         render();
         notify(unit(line.qty) + ' units released. Plan recalculated.');
+      }
+      break;
+    }
+    case 'move-line':
+      confirmMove(id);
+      break;
+    case 'move-confirm': {
+      const line = moveDispatch(state, pendingLineId, $('#dialog [name="move-target"]')?.value);
+      closeDialog();
+      if (line) {
+        previous = null;
+        shockMessage = '';
+        persist();
+        render();
+        $('#page').focus();
+        notify(unit(line.qty) + ' units moved to ' + labelVehicle(line.vehicleId) + '.');
       }
       break;
     }

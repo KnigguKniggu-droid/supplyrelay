@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seedState, solve } from '../dist/engine.mjs';
+import { seedState, solve, validateState } from '../dist/engine.mjs';
 import {
   applyEdit,
   cancelDispatch,
   commitPlanned,
   filledRequests,
   loadState,
+  moveDispatch,
+  moveTargets,
   markDelivered,
   planCsv,
   removeRecord,
@@ -243,4 +245,48 @@ test('undoing a removal puts the record back exactly where it was', () => {
     assert.equal(restoreRecord(state, removal), false);
     assert.deepEqual(state, original);
   }
+});
+
+test('a stranded load moves only when the coordinator picks a vehicle that can take all of it', () => {
+  const state = loadState(null).state;
+  commitPlanned(state, 'priority', 'r-007');
+  const find = (item, vehicleId) => state.committed.find((l) => l.item === item && l.vehicleId === vehicleId);
+  const hygiene = find('hygiene', 'v-south');
+  assert.deepEqual(moveTargets(state, hygiene.id), [], 'nothing moves while its vehicle is active');
+
+  toggleVehicle(state, 'v-south');
+  assert.deepEqual(
+    moveTargets(state, hygiene.id).map((t) => [t.vehicle.id, t.free]),
+    [['v-flex', 33]],
+  );
+  const before = structuredClone(state);
+  solve(state, 'priority');
+  assert.deepEqual(state, before, 'replanning never moves a commitment');
+  assert.equal(moveDispatch(state, hygiene.id, 'v-north'), null, 'wrong zone is refused');
+  assert.equal(moveDispatch(state, hygiene.id, 'v-south'), null, 'offline vehicle is refused');
+  assert.deepEqual(state, before);
+
+  const moved = moveDispatch(state, hygiene.id, 'v-flex');
+  assert.equal(moved.vehicleId, 'v-flex');
+  assert.equal(moved.status, 'dispatched');
+  assert.equal(moved.qty, 12);
+  assert.match(moved.reason, /from South Van/);
+  assert.deepEqual(
+    state.committed.filter((l) => l.id !== hygiene.id),
+    before.committed.filter((l) => l.id !== hygiene.id),
+  );
+  assert.equal(validateState(state), true);
+
+  // The 32-unit pantry load no longer fits in the 21 units the flexible vehicle has left.
+  assert.deepEqual(moveTargets(state, find('pantry', 'v-south').id), []);
+});
+
+test('a delivered line cannot be moved', () => {
+  const state = loadState(null).state;
+  commitPlanned(state, 'priority', 'r-007');
+  const line = state.committed.find((l) => l.vehicleId === 'v-south');
+  markDelivered(state, line.id);
+  toggleVehicle(state, 'v-south');
+  assert.deepEqual(moveTargets(state, line.id), []);
+  assert.equal(moveDispatch(state, line.id, 'v-flex'), null);
 });

@@ -84,6 +84,46 @@ export function strandedLines(state) {
   return state.committed.filter((line) => line.status === 'dispatched' && offline.has(line.vehicleId));
 }
 
+const cargoOn = (state, vehicleId) =>
+  state.committed
+    .filter((line) => line.vehicleId === vehicleId)
+    .reduce((total, line) => total + line.qty * ITEMS[line.item].cu, 0);
+
+// The validator is the one place that knows which vehicle may carry which commitment.
+function accepts(state, lineId, vehicleId) {
+  const next = structuredClone(state);
+  next.committed.find((line) => line.id === lineId).vehicleId = vehicleId;
+  try {
+    return validateState(next);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Active vehicles that could take the whole of a dispatched line whose own vehicle is offline,
+ * with the cargo space each has left after its own commitments.
+ */
+export function moveTargets(state, lineId) {
+  if (!strandedLines(state).some((line) => line.id === lineId)) return [];
+  return state.vehicles
+    .filter((vehicle) => vehicle.active && accepts(state, lineId, vehicle.id))
+    .map((vehicle) => ({ vehicle, free: vehicle.capacity - cargoOn(state, vehicle.id) }));
+}
+
+/**
+ * Moves one stranded line to another vehicle because the coordinator says so. Replanning never
+ * calls this. The line stays dispatched; only its vehicle and note change.
+ */
+export function moveDispatch(state, lineId, vehicleId) {
+  if (!moveTargets(state, lineId).some((target) => target.vehicle.id === vehicleId)) return null;
+  const line = state.committed.find((entry) => entry.id === lineId);
+  const from = state.vehicles.find((vehicle) => vehicle.id === line.vehicleId).name;
+  line.vehicleId = vehicleId;
+  line.reason = `Moved by the coordinator from ${from} after it went offline.`;
+  return line;
+}
+
 /** Switches one vehicle and returns the message to show, or null when there is no such vehicle. */
 export function toggleVehicle(state, id) {
   const vehicle = state.vehicles.find((entry) => entry.id === id);

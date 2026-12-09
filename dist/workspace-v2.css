@@ -349,3 +349,5 @@ body{font-synthesis:none}
 .waiting-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin:-12px 0 24px;padding:8px 16px;border-left:3px solid var(--danger);font-size:13px;line-height:1.5}
 .waiting-line ul{display:flex;flex-direction:column;gap:2px;width:100%;order:3;list-style:none;margin:0;padding:0}
 .waiting-line li span{color:var(--muted)}
+.move-target { margin:14px 0 }
+.insight.removed { align-items:center }
