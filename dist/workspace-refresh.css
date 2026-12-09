@@ -174,3 +174,13 @@ body{background:var(--paper);font-size:16px}
 p,li,.panel-head p,.try-it li,.method-copy li{text-wrap:pretty}
 h1,h2,h3{text-wrap:balance}
 .method-copy>p,.method-copy li,.method-copy ul,.method-grid p,.method-grid article{max-width:62ch}
+
+/* With an outage active the toolbar gains "1 offline" and "Restore", which ran past the phone edge. */
+.toolbar-right{flex-wrap:wrap;min-width:0;max-width:100%}
+
+/* Phone inventory cards: the four figures sit in an aligned two-by-two grid instead of wrapping at uneven gaps. */
+@media (max-width:560px){
+  .data-table.card-table td,.data-table.card-table td:first-child,.data-table.dispatch-table td,.data-table.dispatch-table td:first-child{padding:0}
+  .card-table tbody tr:has(> td:nth-child(5):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;align-items:baseline}
+  .card-table tbody tr:has(> td:nth-child(5):last-child) > td:nth-child(1){grid-column:1/-1}
+}
