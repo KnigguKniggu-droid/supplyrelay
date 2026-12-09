@@ -245,7 +245,24 @@ function render() {
     w.setAttribute('role', 'region');
     w.setAttribute('aria-label', ((w.closest('.load-sheet')?.querySelector('h3') || w.closest('section')?.querySelector('h2'))?.textContent.trim() || 'Data') + ' table');
   });
+  markChangedNumbers();
   if (page === 'studio') setupRoutes(plan);
+}
+// After a dispatch, outage or restore, briefly mark the totals that moved so the change is easy to find.
+let lastNumbers = { page: null, values: new Map() };
+function markChangedNumbers() {
+  const values = new Map();
+  document.querySelectorAll('#page .summary-strip>div, #page .metric').forEach((el) => {
+    const key = el.querySelector('span, .metric-top')?.textContent.trim();
+    const strong = el.querySelector('strong');
+    if (!key || !strong) return;
+    const text = strong.textContent.trim();
+    values.set(key, text);
+    if (lastNumbers.page === page && lastNumbers.values.has(key) && lastNumbers.values.get(key) !== text) {
+      strong.classList.add('number-changed');
+    }
+  });
+  lastNumbers = { page, values };
 }
 function setupRoutes(plan) {
   const canvas = $('.flow-canvas'),
