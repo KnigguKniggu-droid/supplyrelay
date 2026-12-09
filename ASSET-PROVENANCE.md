@@ -13,6 +13,6 @@ The site uses native scroll-driven transforms and shot transitions, not a genera
 
 The exploded depot, hub and homes WebP images are original reference-guided generated illustrations of the three districts in aerial.webp, isolated on transparent backgrounds. They are not exact photogrammetric extractions.
 
-Typography: locally subsetted Noto Serif (SIL OFL 1.1) and Open Sans (Apache 2.0), derived from the installed Debian font packages. Font attribution and license files are under dist/fonts/.
+Typography: Bricolage Grotesque (semibold instance) and Geist (regular and semibold instances), both SIL OFL 1.1, Latin subsets downloaded from Google Fonts and hosted locally. Font attribution and license files are under dist/fonts/.
 
 The `-480`, `-800` and `-1200` files in dist/film/ are resized copies of aerial.webp and the three exploded images. dist/workspace-preview.webp is a screenshot of the build v15 workspace with the fictional sample data.

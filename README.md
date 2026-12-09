@@ -116,7 +116,7 @@ This repository holds build v31. Every push to `main` that passes the tests publ
 
 ## Assets and provenance
 
-The crate and the three district renders are original generated illustrations of a fictional place, not photographs. The workspace preview is a capture of the app running on the sample data. Fonts are Noto Serif (SIL OFL 1.1) and Open Sans (Apache 2.0) subsets, and scrolling uses Lenis (MIT). Details and license files are in [`ASSET-PROVENANCE.md`](ASSET-PROVENANCE.md), `dist/fonts/` and `dist/vendor/`. No third-party template, image, video or branding is included.
+The crate and the three district renders are original generated illustrations of a fictional place, not photographs. The workspace preview is a capture of the app running on the sample data. Fonts are Bricolage Grotesque (headlines and figures) and Geist (body and controls), both SIL OFL 1.1, Latin subsets served from Google Fonts as static weights and hosted locally, and scrolling uses Lenis (MIT). Details and license files are in [`ASSET-PROVENANCE.md`](ASSET-PROVENANCE.md), `dist/fonts/` and `dist/vendor/`. No third-party template, image, video or branding is included.
 
 ## Contributing and reuse
 

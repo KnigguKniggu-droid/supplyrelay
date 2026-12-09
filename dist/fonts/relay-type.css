@@ -1,4 +1,4 @@
-@font-face{font-family:Relay Editorial;src:url("./relay-serif.woff?v=11") format("woff");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Relay Sans;src:url("./relay-sans.woff?v=11") format("woff");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Relay Sans;src:url("./relay-sans-semibold.woff?v=11") format("woff");font-style:normal;font-weight:600 900;font-display:swap}
-:root{--display:"Relay Editorial",Georgia,serif;--body:"Relay Sans",Arial,sans-serif;--font:var(--body)}
+@font-face{font-family:Relay Editorial;src:url("./relay-display.woff2?v=12") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Relay Sans;src:url("./relay-text.woff2?v=12") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Relay Sans;src:url("./relay-text-semibold.woff2?v=12") format("woff2");font-style:normal;font-weight:600 900;font-display:swap}
+:root{--display:"Relay Editorial","Helvetica Neue",Arial,sans-serif;--body:"Relay Sans",Arial,sans-serif;--font:var(--body)}
