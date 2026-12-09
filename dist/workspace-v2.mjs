@@ -1599,3 +1599,22 @@ $('#dialog').addEventListener('click', (e) => {
 });
 render();
 if (recovered) notify('Saved work could not be read, so the sample scenario is showing.');
+// An action that redraws the page replaces the button that was used, which drops keyboard focus to the top of the page.
+// Note the control before the main click handler runs, then put focus back once the redraw has happened.
+let usedControl = null;
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = e.target.closest('#page [data-action]');
+    usedControl = b ? { a: b.dataset.action, id: b.dataset.id } : null;
+  },
+  true
+);
+document.addEventListener('click', () => {
+  const used = usedControl;
+  usedControl = null;
+  if (!used || document.querySelector('dialog[open]')) return;
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const same = [...document.querySelectorAll('#page [data-action="' + used.a + '"]')];
+  (same.find((n) => n.dataset.id === used.id) || same[0] || $('#page')).focus({ preventScroll: true });
+});
