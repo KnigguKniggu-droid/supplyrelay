@@ -681,7 +681,7 @@ function renderStudio(plan, both) {
     '</div><div class="connector-column" aria-hidden="true"></div><div class="flow-col fleet-col"><div class="flow-column-title">Assigned fleet <span>' +
     unit(state.vehicles.filter((v) => v.active).length) +
     ' available</span></div>' +
-    fleet +
+    (fleet || '<div class="empty">No vehicles yet.</div>') +
     '</div></div><div class="flow-bottom"><span>Connections show assignments, not road routes. CU = illustrative cargo units.</span><button class="text-button" data-page="method">Allocation rules</button></div></section>' +
     '<section class="policy-comparison">' +
     panelHead('Compare allocation policies', 'Same demand, stock and fleet availability.') +
@@ -710,7 +710,9 @@ function renderStudio(plan, both) {
     '</div><strong>' +
     unit(fifo.allocated) +
     '</strong></div></div><p class="comparison-note">' +
-    (allLocked
+    (!state.requests.length
+      ? 'Add a request to compare the two policies.'
+      : allLocked
       ? 'Nothing is left to plan, so both policies show the same locked dispatches. Reset the demonstration, or add stock or capacity, to compare them again.'
       : 'Urgency-first coverage is ' +
         (diffPP >= 0 ? '+' : '') +
@@ -724,7 +726,7 @@ function renderStudio(plan, both) {
     '<div class="section-grid"><section class="panel" id="unmet" tabindex="-1">' +
     panelHead('Unmet requests', issues.length + ' item lines with remaining need.') +
     '<div class="issue-list">' +
-    (issueRows || '<div class="empty">All demand is assigned.</div>') +
+    (issueRows || '<div class="empty">' + (state.requests.length ? 'All demand is assigned.' : 'No requests to plan yet.') + '</div>') +
     '</div>' +
     (issues.length > 4
       ? '<div class="panel-foot"><button type="button" class="text-button" data-action="show-issues" aria-expanded="' +
@@ -871,7 +873,9 @@ function renderResources(plan) {
         );
       })
       .join('') +
-    '</tbody></table></div></section>'
+    '</tbody></table></div>' +
+    (state.vehicles.length ? '' : '<div class="empty">No vehicles yet. Add a vehicle so the plan has somewhere to put stock.</div>') +
+    '</section>'
   );
 }
 function loadSheetSection() {

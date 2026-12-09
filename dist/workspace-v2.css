@@ -462,3 +462,6 @@ body{font-synthesis:none}
 .waiting-line{font-size:14px;padding:10px 16px}
 .waiting-line>b{font-size:15px}
 .section-grid>.panel{align-self:start}
+
+.load-note{margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--danger);background:var(--surface);font-size:15px}
+.load-note[hidden]{display:none}
