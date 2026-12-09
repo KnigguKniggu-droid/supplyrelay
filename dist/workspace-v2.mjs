@@ -6,6 +6,7 @@ import {
   commitPlanned,
   filledRequests,
   itemLabel,
+  loadSheets,
   loadState,
   moveDispatch,
   moveTargets,
@@ -815,6 +816,62 @@ function renderResources(plan) {
     '</tbody></table></div></section>'
   );
 }
+function loadSheetSection() {
+  const sheets = loadSheets(state);
+  if (!sheets.length) return '';
+  return (
+    '<section class="panel load-sheets">' +
+    panelHead(
+      'Load sheets',
+      'What each vehicle still has to hand over, ordered by receiving window. Not a route. Sample data only.',
+      button('Print load sheets', 'print-sheets', 'ghost')
+    ) +
+    sheets
+      .map(
+        ({ vehicle, stops, units, cargo }) =>
+          '<div class="load-sheet"><h3>' +
+          esc(vehicle.name) +
+          '</h3><p>Shift ' +
+          esc(vehicle.start) +
+          '–' +
+          esc(vehicle.end) +
+          ' · ' +
+          unit(units) +
+          (units === 1 ? ' unit' : ' units') +
+          ' · ' +
+          unit(cargo) +
+          ' of ' +
+          unit(vehicle.capacity) +
+          ' cargo units</p>' +
+          (vehicle.active ? '' : '<p class="sheet-warning"><b>This vehicle is offline. Do not hand this sheet to a driver.</b></p>') +
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>Window</th><th>Recipient</th><th>Zone</th><th>Items</th><th>Received</th></tr></thead><tbody>' +
+          stops
+            .map(
+              ({ request, lines }) =>
+                '<tr><td>' +
+                esc(request.start) +
+                '–' +
+                esc(request.end) +
+                '</td><td><b>' +
+                esc(request.name) +
+                '</b></td><td>' +
+                esc(request.zone) +
+                '</td><td>' +
+                lines.map((l) => unit(l.qty) + ' ' + esc(itemLabel(l.item))).join('<br>') +
+                '</td><td class="sheet-box"><span aria-hidden="true"></span></td></tr>'
+            )
+            .join('') +
+          '</tbody></table></div></div>'
+      )
+      .join('') +
+    '</section>'
+  );
+}
+function printLoadSheets() {
+  document.body.classList.add('print-sheets');
+  window.addEventListener('afterprint', () => document.body.classList.remove('print-sheets'), { once: true });
+  window.print();
+}
 function renderDispatch(plan) {
   const records = state.committed;
   const rows = records
@@ -894,7 +951,8 @@ function renderDispatch(plan) {
       : '<div class="empty"><h3>No dispatches recorded</h3><p>Review the distribution plan, then dispatch the plan to lock its assignments.</p>' +
         button('Review plan', 'studio', 'primary', 'grid') +
         '</div>') +
-    '</section>'
+    '</section>' +
+    loadSheetSection()
   );
 }
 function renderMethod() {
@@ -909,7 +967,7 @@ function renderMethod() {
     '<div class="method-grid"><article><h3>Check feasibility</h3><p>Require vehicle and recipient time-window overlap and compatible zones. Exclude offline vehicles from new allocations.</p></article><article><h3>Respect constraints</h3><p>For each eligible line, cap by remaining demand, inventory and cargo capacity. Cargo units are illustrative volume weights.</p></article><article><h3>Prioritize need</h3><p>In urgency-aware mode, critical requests come first; ties use submission time. Compare with first-come-first-served using the same inputs.</p></article><article><h3>Commit & adapt</h3><p>Dispatched or delivered lines reserve inventory and capacity. If a vehicle becomes unavailable, recompute only the uncommitted plan. Only the coordinator can move or cancel a dispatch.</p></article></div></section>' +
     '<section class="panel method-panel">' +
     panelHead('Scope and limitations', '') +
-    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Deterministic cargo- and availability-aware matching, policy comparison, and explainable blockers</li><li>Simulated disruption, recomputation, local audit log and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=14" download>Download source</a></p></div></section>'
+    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Deterministic cargo- and availability-aware matching, policy comparison, and explainable blockers</li><li>Simulated disruption, recomputation, local audit log and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li><li>Printable load sheets showing what each vehicle still has to hand over</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values. A unit is one kit, pack or blanket, so unit totals add unlike items. Time windows fall within one day and cannot cross midnight.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=14" download>Download source</a></p></div></section>'
   );
 }
 function openDialog(title, body, footer = '') {
@@ -1445,6 +1503,9 @@ document.addEventListener('click', (e) => {
     case 'close-dialog':
       e.preventDefault();
       closeDialog();
+      break;
+    case 'print-sheets':
+      printLoadSheets();
       break;
     case 'export':
       exportPlan();

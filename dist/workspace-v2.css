@@ -351,3 +351,19 @@ body{font-synthesis:none}
 .waiting-line li span{color:var(--muted)}
 .move-target { margin:14px 0 }
 .insight.removed { align-items:center }
+.load-sheets { margin-top:20px }
+.load-sheet { padding:0 20px 20px }
+.load-sheet h3 { margin:12px 0 2px }
+.load-sheet p { margin:0 0 10px }
+.sheet-warning { color:var(--danger) }
+.sheet-box span { display:inline-block; width:22px; height:22px; border:1.5px solid currentColor }
+@media print {
+  body.print-sheets { background:#fff }
+  body.print-sheets .shell { display:block }
+  body.print-sheets .sidebar,body.print-sheets .topbar,body.print-sheets .footer-note,body.print-sheets .skip-link,body.print-sheets .toast,body.print-sheets #page>:not(.load-sheets),body.print-sheets .load-sheets button { display:none!important }
+  body.print-sheets .workspace,body.print-sheets #page { margin:0; padding:0; max-width:none }
+  body.print-sheets .load-sheets { margin:0; border:0; box-shadow:none }
+  body.print-sheets .load-sheet { padding:0 0 16px; break-inside:avoid }
+  body.print-sheets .table-wrap { overflow:visible }
+  body.print-sheets .data-table { min-width:0; width:100% }
+}

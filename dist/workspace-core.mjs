@@ -124,6 +124,26 @@ export function moveDispatch(state, lineId, vehicleId) {
   return line;
 }
 
+/**
+ * What each vehicle still has to hand over: dispatched, not yet delivered lines, grouped by stop
+ * and ordered by receiving window. This is a checklist, not a route.
+ */
+export function loadSheets(state) {
+  const open = state.committed.filter((line) => line.status === 'dispatched');
+  return state.vehicles
+    .map((vehicle) => {
+      const lines = open.filter((line) => line.vehicleId === vehicle.id);
+      const stops = state.requests
+        .filter((request) => lines.some((line) => line.requestId === request.id))
+        .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.name.localeCompare(b.name))
+        .map((request) => ({ request, lines: lines.filter((line) => line.requestId === request.id) }));
+      const units = lines.reduce((total, line) => total + line.qty, 0);
+      const cargo = lines.reduce((total, line) => total + line.qty * ITEMS[line.item].cu, 0);
+      return { vehicle, stops, units, cargo };
+    })
+    .filter((sheet) => sheet.stops.length);
+}
+
 /** Switches one vehicle and returns the message to show, or null when there is no such vehicle. */
 export function toggleVehicle(state, id) {
   const vehicle = state.vehicles.find((entry) => entry.id === id);

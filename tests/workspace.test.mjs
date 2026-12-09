@@ -6,6 +6,7 @@ import {
   cancelDispatch,
   commitPlanned,
   filledRequests,
+  loadSheets,
   loadState,
   moveDispatch,
   moveTargets,
@@ -289,4 +290,31 @@ test('a delivered line cannot be moved', () => {
   toggleVehicle(state, 'v-south');
   assert.deepEqual(moveTargets(state, line.id), []);
   assert.equal(moveDispatch(state, line.id, 'v-flex'), null);
+});
+
+test('load sheets list only what is dispatched and not yet delivered, by receiving window', () => {
+  const state = loadState(null).state;
+  assert.deepEqual(loadSheets(state), []);
+  commitPlanned(state, 'priority', 'r-007');
+  commitPlanned(state, 'priority', 'r-002');
+  const sheets = loadSheets(state);
+  const south = sheets.find((sheet) => sheet.vehicle.id === 'v-south');
+  assert.deepEqual(
+    south.stops.map((stop) => stop.request.id),
+    ['r-002', 'r-007'].filter((id) => state.committed.some((l) => l.requestId === id && l.vehicleId === 'v-south')),
+  );
+  const open = state.committed.filter((l) => l.status === 'dispatched');
+  assert.equal(
+    sheets.reduce((total, sheet) => total + sheet.units, 0),
+    open.reduce((total, l) => total + l.qty, 0),
+  );
+  assert.equal(
+    sheets.reduce((total, sheet) => total + sheet.cargo, 0),
+    open.reduce((total, l) => total + l.cu, 0),
+  );
+  const before = structuredClone(state);
+  loadSheets(state);
+  assert.deepEqual(state, before);
+  for (const line of state.committed) markDelivered(state, line.id);
+  assert.deepEqual(loadSheets(state), []);
 });
