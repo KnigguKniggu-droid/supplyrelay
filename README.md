@@ -7,6 +7,8 @@ Theme: **Connect Communities** · Category: **Community Support & Collaboration*
 
 SupplyRelay is a working browser-based prototype for neighborhood mutual-aid groups, food-distribution volunteers, and small community organizations. It helps a coordinator make a distribution plan when several requests compete for limited supplies and transport.
 
+**Try it in about a minute:** open the [allocation workspace](https://kniggukniggu-droid.github.io/supplyrelay/workspace.html) and follow the five steps in the guide at the top of the page. The [landing page](https://kniggukniggu-droid.github.io/supplyrelay/) shows the same scenario as a short scroll story. All data is fictional and nothing leaves your browser.
+
 ## The problem
 
 A donated box is not the same as a successfully delivered box. A volunteer organizer must reconcile what is available, where it can go, when someone can receive it, how it will travel, and which needs are most urgent. A first-come, first-served list can leave a later urgent request behind even when another feasible allocation exists.
