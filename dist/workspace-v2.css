@@ -313,8 +313,8 @@ svg { display:block }
 .request-card,.inventory-mini,.vehicle-card{background:#fcfbf7}
 .route-layer .route-edge{stroke:#789b8c}
 .route-layer .route-edge.is-focused{stroke:#2f5750}
-@media(max-width:1150px) and (min-width:761px){.ops-stage{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);padding:9px;gap:6px}.ops-stage-copy b{font-size:22px}.ops-stage-copy b span{display:block}.ops-stage-copy strong{font-size:11px}}
-@media(max-width:760px){.ops-stages{grid-template-columns:1fr}.ops-stage{grid-template-columns:118px 1fr;min-height:92px;gap:14px;padding:7px 12px}.ops-stage+.ops-stage{border-left:none;border-top:1px solid #c8cec4}.ops-stage:not(:last-child)::after{display:none}.ops-stage img{max-height:82px;object-fit:contain}.ops-stage-copy b{font-size:22px}.ops-workflow-head{font-size:11px}.ops-stage-copy{gap:2px}}
+@media(max-width:1150px) and (min-width:761px){.ops-stage{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);padding:9px;gap:6px}.ops-stage-copy b{font-size:22px}.ops-stage-copy b span{display:block}.ops-stage-copy strong{font-size:12px}}
+@media(max-width:760px){.ops-stages{grid-template-columns:1fr}.ops-stage{grid-template-columns:118px 1fr;min-height:92px;gap:14px;padding:7px 12px}.ops-stage+.ops-stage{border-left:none;border-top:1px solid #c8cec4}.ops-stage:not(:last-child)::after{display:none}.ops-stage img{max-height:82px;object-fit:contain}.ops-stage-copy b{font-size:22px}.ops-workflow-head{font-size:12px}.ops-stage-copy{gap:2px}}
 @media(prefers-reduced-motion:reduce){.ops-stage{transition:none}}
 
 /* Hallmark polish: typographic hierarchy and hairlines, not extra decoration. */
@@ -344,7 +344,7 @@ body{font-synthesis:none}
 .summary-strip .summary-jump{min-height:28px;padding:0 0 2px;font-size:13px}
 #unmet{scroll-margin-top:16px}
 /* Phones: keep the three photo stages side by side so the plan and outage controls sit higher. */
-@media(max-width:760px){.ops-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-stage{grid-template-columns:1fr;align-content:start;justify-items:start;gap:4px;min-height:0;padding:8px}.ops-stage+.ops-stage{border-top:none;border-left:1px solid var(--line)}.ops-stage img{max-height:56px;width:100%}.ops-stage-copy b{font-size:20px}.ops-stage-copy b span{display:block;font-size:11px}.ops-stage-copy>span{font-size:11px}.ops-stage-copy small{font-size:11px}.ops-stage-copy strong{display:none}}
+@media(max-width:760px){.ops-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-stage{grid-template-columns:1fr;align-content:start;justify-items:start;gap:4px;min-height:0;padding:8px}.ops-stage+.ops-stage{border-top:none;border-left:1px solid var(--line)}.ops-stage img{max-height:56px;width:100%}.ops-stage-copy b{font-size:20px}.ops-stage-copy b span{display:block;font-size:12px}.ops-stage-copy>span{font-size:12px}.ops-stage-copy small{font-size:12px}.ops-stage-copy strong{display:none}}
 /* Who is still waiting, directly under the totals */
 .waiting-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin:-12px 0 24px;padding:8px 16px;border-left:3px solid var(--danger);font-size:13px;line-height:1.5}
 .waiting-line ul{display:flex;flex-direction:column;gap:2px;width:100%;order:3;list-style:none;margin:0;padding:0}
