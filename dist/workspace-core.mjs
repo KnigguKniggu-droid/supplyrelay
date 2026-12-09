@@ -242,6 +242,11 @@ export function applyEdit(state, { kind, id, newId }, values) {
   const next = structuredClone(state);
   const text = (key) => String(values[key] || '');
   const number = (key) => Number(values[key] ?? null);
+  // A box left empty is a mistake for stock and capacity, so ask for a number (0 is allowed) instead of reading it as zero.
+  const required = (key, what) => {
+    if (String(values[key] ?? '').trim() === '') throw Error('Enter ' + what + ', or 0.');
+    return number(key);
+  };
   if (kind === 'request') {
     if (text('start') >= text('end')) throw Error('Receiving end time must be after the start time.');
     const demand = Object.fromEntries(Object.keys(ITEMS).map((key) => [key, number('item-' + key)]));
@@ -261,14 +266,14 @@ export function applyEdit(state, { kind, id, newId }, values) {
     if (existing) Object.assign(existing, request);
     else next.requests.push(request);
   } else if (kind === 'inventory') {
-    for (const key of Object.keys(ITEMS)) next.inventory[key] = number('item-' + key);
+    for (const key of Object.keys(ITEMS)) next.inventory[key] = required('item-' + key, 'a stock quantity for ' + ITEMS[key].label);
   } else {
     if (text('start') >= text('end')) throw Error('Shift end time must be after the start time.');
     if (!text('name').trim()) throw Error('Enter a vehicle name.');
     const changes = {
       name: text('name').trim(),
       zone: text('zone'),
-      capacity: number('capacity'),
+      capacity: required('capacity', 'a cargo capacity'),
       active: text('active') === 'yes',
       start: text('start'),
       end: text('end'),

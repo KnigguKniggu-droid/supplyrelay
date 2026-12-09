@@ -178,6 +178,8 @@ test('invalid stock and vehicle edits are refused and leave the scenario untouch
     ['inventory', stock, { 'item-pantry': '-1' }],
     ['inventory', stock, { 'item-pantry': '2.5' }],
     ['inventory', stock, { 'item-pantry': 'lots' }],
+    ['inventory', stock, { 'item-pantry': '' }],
+    ['vehicle', fleet, { capacity: '' }],
     ['vehicle', fleet, { capacity: '-5' }],
     ['vehicle', fleet, { capacity: '2.5' }],
     ['vehicle', fleet, { capacity: 'big' }],
