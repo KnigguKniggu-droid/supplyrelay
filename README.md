@@ -36,9 +36,7 @@ This repository holds build v12. The hosted demo below is published separately a
 
 - Photorealistic exploded-view landing and live story: https://supplyrelay-community.kartikeya123.chatgpt.site
 - Direct allocation workspace: https://supplyrelay-community.kartikeya123.chatgpt.site/workspace.html
-- Story page (same content as the landing page): https://supplyrelay-community.kartikeya123.chatgpt.site/demo.html
-- Data network walkthrough: https://supplyrelay-community.kartikeya123.chatgpt.site/network.html
-- Annotated walkthrough video: https://supplyrelay-community.kartikeya123.chatgpt.site/demo.mp4
+- Overview slides video (older; not a recording of the current app): https://supplyrelay-community.kartikeya123.chatgpt.site/demo.mp4
 
 ## Running and demonstrating
 
