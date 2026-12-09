@@ -33,6 +33,39 @@ export function markDelivered(state, lineId) {
   return Boolean(line);
 }
 
+export function undoDelivery(state, lineId) {
+  const line = state.committed.find((entry) => entry.id === lineId && entry.status === 'delivered');
+  if (line) line.status = 'dispatched';
+  return Boolean(line);
+}
+
+/**
+ * Releases one dispatched line because the coordinator says so. Replanning never calls this,
+ * and delivered lines cannot be released.
+ */
+export function cancelDispatch(state, lineId) {
+  const index = state.committed.findIndex((entry) => entry.id === lineId && entry.status === 'dispatched');
+  return index < 0 ? null : state.committed.splice(index, 1)[0];
+}
+
+/** Removes a request or vehicle that no dispatched or delivered line depends on. */
+export function removeRecord(state, kind, id) {
+  const [list, key] = kind === 'request' ? ['requests', 'requestId'] : ['vehicles', 'vehicleId'];
+  if (state.committed.some((line) => line[key] === id)) {
+    throw Error(`This ${kind} has dispatched or delivered lines, so it cannot be removed.`);
+  }
+  const before = state[list].length;
+  state[list] = state[list].filter((entry) => entry.id !== id);
+  return state[list].length < before;
+}
+
+/** How many requests get everything they asked for, overall and among critical ones. */
+export function filledRequests(state, plan) {
+  const waiting = new Set(plan.unmet.filter((line) => line.qty > 0).map((line) => line.requestId));
+  const count = (requests) => ({ filled: requests.filter((r) => !waiting.has(r.id)).length, total: requests.length });
+  return { all: count(state.requests), critical: count(state.requests.filter((r) => r.urgency === 3)) };
+}
+
 /** Dispatched lines whose vehicle is now offline. Replanning never moves them. */
 export function strandedLines(state) {
   const offline = new Set(state.vehicles.filter((vehicle) => !vehicle.active).map((vehicle) => vehicle.id));
@@ -94,8 +127,12 @@ const csvCell = (value) =>
 export function planCsv(state, plan) {
   const recipient = (id) => state.requests.find((request) => request.id === id)?.name || id;
   const vehicle = (id) => state.vehicles.find((entry) => entry.id === id)?.name || id || '—';
+  const context = (id) => {
+    const r = state.requests.find((request) => request.id === id);
+    return r ? [r.urgency === 3 ? 'critical' : r.urgency === 2 ? 'high' : 'standard', r.zone, `${r.start}-${r.end}`] : [];
+  };
   const rows = [
-    ['recipient', 'vehicle', 'item', 'quantity', 'cargo_units', 'status', 'reason'],
+    ['recipient', 'vehicle', 'item', 'quantity', 'cargo_units', 'status', 'reason', 'urgency', 'zone', 'window'],
     ...plan.lines.map((l) => [
       recipient(l.requestId),
       vehicle(l.vehicleId),
@@ -104,8 +141,18 @@ export function planCsv(state, plan) {
       l.cu,
       l.status,
       l.reason,
+      ...context(l.requestId),
     ]),
-    ...plan.unmet.map((l) => [recipient(l.requestId), '', itemLabel(l.item), l.qty, 0, 'unmet', l.reason]),
+    ...plan.unmet.map((l) => [
+      recipient(l.requestId),
+      '',
+      itemLabel(l.item),
+      l.qty,
+      0,
+      'unmet',
+      l.reason,
+      ...context(l.requestId),
+    ]),
   ];
   return rows.map((row) => row.map(csvCell).join(',')).join('\n');
 }
@@ -141,17 +188,17 @@ export function applyEdit(state, { kind, id, newId }, values) {
   } else {
     if (text('start') >= text('end')) throw Error('Shift end time must be after the start time.');
     if (!text('name').trim()) throw Error('Enter a vehicle name.');
-    Object.assign(
-      next.vehicles.find((vehicle) => vehicle.id === id),
-      {
-        name: text('name').trim(),
-        zone: text('zone'),
-        capacity: number('capacity'),
-        active: text('active') === 'yes',
-        start: text('start'),
-        end: text('end'),
-      }
-    );
+    const changes = {
+      name: text('name').trim(),
+      zone: text('zone'),
+      capacity: number('capacity'),
+      active: text('active') === 'yes',
+      start: text('start'),
+      end: text('end'),
+    };
+    const existing = next.vehicles.find((vehicle) => vehicle.id === id);
+    if (existing) Object.assign(existing, changes);
+    else next.vehicles.push({ id: newId, ...changes });
   }
   validateState(next);
   return next;

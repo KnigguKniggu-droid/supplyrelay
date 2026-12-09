@@ -85,7 +85,7 @@ export function validateState(state) {
     requireCondition(line.status === 'dispatched' || line.status === 'delivered', 'Commitments must be dispatched or delivered.');
     // A dispatched/delivered vehicle may subsequently be marked unavailable; its
     // existing commitment still reserves stock/cargo/demand. Never assign new work to it.
-    requireCondition(compatible(request, vehicle), `Commitment ${line.id} is incompatible with request and vehicle windows or zones.`);
+    requireCondition(compatible(request, vehicle), `${vehicle.name} already carries dispatched cargo for ${request.name}. Keep their zones and hours compatible.`);
     const cu = line.qty * ITEMS[line.item].cu;
     requireCondition(line.cu === undefined || line.cu === cu, `Commitment ${line.id} has inconsistent cargo units.`);
     commitIds.add(line.id);

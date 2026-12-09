@@ -3,13 +3,17 @@ import assert from 'node:assert/strict';
 import { seedState, solve } from '../dist/engine.mjs';
 import {
   applyEdit,
+  cancelDispatch,
   commitPlanned,
+  filledRequests,
   loadState,
   markDelivered,
   planCsv,
+  removeRecord,
   strandedLines,
   toggleOutage,
   toggleVehicle,
+  undoDelivery,
   waitingRecipients,
 } from '../dist/workspace-core.mjs';
 
@@ -98,7 +102,11 @@ test('CSV lists assigned and unmet lines and quotes risky text', () => {
   state.requests.find((r) => r.id === 'r-005').name = '=SUM(A1) "north"';
   const plan = solve(state);
   const rows = planCsv(state, plan).split('\n');
-  assert.equal(rows[0], '"recipient","vehicle","item","quantity","cargo_units","status","reason"');
+  assert.equal(
+    rows[0],
+    '"recipient","vehicle","item","quantity","cargo_units","status","reason","urgency","zone","window"'
+  );
+  assert.ok(rows.slice(1).every((row) => /"(critical|high|standard)","(North|South|East|West)","\d\d:\d\d-\d\d:\d\d"$/.test(row)));
   assert.equal(rows.length, 1 + plan.lines.length + plan.unmet.length);
   assert.ok(rows.some((row) => row.startsWith(`"'=SUM(A1) ""north""",`)));
   assert.equal(rows.filter((row) => row.includes('"unmet"')).length, plan.unmet.length);
@@ -150,4 +158,72 @@ test('waiting list names every unmet recipient, most urgent first', () => {
     waiting.map((w) => w.urgency),
     [...waiting.map((w) => w.urgency)].sort((a, b) => b - a)
   );
+});
+
+test('a delivery confirmation can be undone', () => {
+  const state = seedState();
+  commitPlanned(state, 'priority', 'r-005');
+  const id = state.committed[0].id;
+  assert.equal(undoDelivery(state, id), false);
+  markDelivered(state, id);
+  assert.equal(undoDelivery(state, id), true);
+  assert.equal(state.committed[0].status, 'dispatched');
+});
+
+test('cancelling a dispatch frees only that line, and never a delivered one', () => {
+  const state = seedState();
+  commitPlanned(state, 'priority', 'r-005');
+  const [first, second] = state.committed;
+  markDelivered(state, second.id);
+  assert.equal(cancelDispatch(state, second.id), null);
+  assert.equal(cancelDispatch(state, first.id).qty, first.qty);
+  assert.equal(state.committed.length, 3);
+  assert.doesNotThrow(() => solve(state));
+});
+
+test('stranded cargo can be released so an active vehicle can take it', () => {
+  const state = seedState();
+  commitPlanned(state, 'priority', 'r-007');
+  toggleVehicle(state, 'v-south');
+  for (const line of strandedLines(state)) cancelDispatch(state, line.id);
+  assert.equal(strandedLines(state).length, 0);
+  assert.ok(solve(state).lines.every((line) => line.status !== 'planned' || line.vehicleId !== 'v-south'));
+});
+
+test('a vehicle can be added and removed, and so can a request', () => {
+  const values = { name: 'Church Van', zone: 'Any', capacity: '40', active: 'yes', start: '09:00', end: '13:00' };
+  const state = applyEdit(seedState(), { kind: 'vehicle', id: '', newId: 'V-TEST' }, values);
+  assert.equal(state.vehicles.length, 6);
+  assert.ok(solve(state).metrics.totalCU > 246);
+  assert.equal(removeRecord(state, 'vehicle', 'V-TEST'), true);
+  assert.equal(removeRecord(state, 'request', 'r-005'), true);
+  assert.equal(state.requests.length, 9);
+  assert.equal(removeRecord(state, 'request', 'missing'), false);
+  assert.doesNotThrow(() => solve(state));
+});
+
+test('records with commitments cannot be removed', () => {
+  const state = seedState();
+  commitPlanned(state, 'priority', 'r-005');
+  assert.throws(() => removeRecord(state, 'request', 'r-005'), /cannot be removed/);
+  assert.throws(() => removeRecord(state, 'vehicle', 'v-north'), /cannot be removed/);
+});
+
+test('an incompatible edit is explained with names, not internal ids', () => {
+  const state = seedState();
+  commitPlanned(state, 'priority', 'r-005');
+  const north = vehicle(state, 'v-north');
+  assert.throws(
+    () => applyEdit(state, { kind: 'vehicle', id: 'v-north' }, vehicleValues(north, { start: '13:00', end: '15:00' })),
+    (error) => /North Van already carries dispatched cargo for North Family Support/.test(error.message)
+  );
+});
+
+test('filled requests are counted separately from units', () => {
+  const state = seedState();
+  const plan = solve(state);
+  const filled = filledRequests(state, plan);
+  assert.equal(filled.all.total, 10);
+  assert.equal(filled.all.filled, 10 - waitingRecipients(state, plan).length);
+  assert.ok(filled.critical.filled < filled.critical.total);
 });
