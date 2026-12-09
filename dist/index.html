@@ -22,12 +22,15 @@
 if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-height: 620px)').matches){document.documentElement.dataset.motion='on';/* If the story script never starts, fall back to the static layout. */setTimeout(function(){if(!document.documentElement.dataset.enhanced)document.documentElement.dataset.motion='paused'},4000)}</script>
 <link rel="preload" as="image" href="./film/aerial-480.webp" media="(min-width: 721px) and (min-height: 621px) and (prefers-reduced-motion: no-preference)">
 <link rel="preload" as="image" href="./film/aerial.webp" imagesrcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" imagesizes="(max-width: 720px) calc(100vw - 40px), min(100vw, 1672px)" fetchpriority="high">
+<link rel="preload" href="./fonts/relay-serif.woff?v=11" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="./fonts/relay-sans.woff?v=11" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="./fonts/relay-sans-semibold.woff?v=11" as="font" type="font/woff" crossorigin>
 <link rel="modulepreload" href="./photo-story.v11.mjs?v=31">
 <style>/* Same rules as fonts/relay-type.css, inlined to save one render-blocking request. */
 @font-face{font-family:Relay Editorial;src:url("./fonts/relay-serif.woff?v=11") format("woff");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:Relay Sans;src:url("./fonts/relay-sans.woff?v=11") format("woff");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:Relay Sans;src:url("./fonts/relay-sans-semibold.woff?v=11") format("woff");font-style:normal;font-weight:600 900;font-display:swap}
-:root{--display:"Relay Editorial",Georgia,serif;--body:"Relay Sans",Arial,sans-serif;--font:var(--body)}</style><link rel="stylesheet" href="./photo-story.css?v=31">
+:root{--display:"Relay Editorial",Georgia,serif;--body:"Relay Sans",Arial,sans-serif;--font:var(--body)}</style><link rel="stylesheet" href="./photo-story.css?v=31"><link rel="stylesheet" href="./landing-refresh.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
