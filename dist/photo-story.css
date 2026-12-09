@@ -28,10 +28,10 @@ b,strong{font-weight:600}::selection{background:var(--forest);color:var(--on-for
 .nav-cta:hover,.solid-cta:hover,.outage-action:hover{background:var(--forest-hover);border-color:var(--forest-hover)}
 .motion-toggle{display:flex;align-items:center;gap:var(--space-2);min-height:44px;background:var(--transparent);border:0;padding:var(--space-2) 0;font-size:14px;color:var(--muted);white-space:nowrap}
 .motion-toggle svg{width:18px;height:18px}.motion-toggle:hover{color:var(--ink)}
-.story{height:660svh;position:relative;background:var(--paper)}
-.stage{height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden;background:var(--paper)}
+.story{height:660vh;height:660svh;position:relative;background:var(--paper)}
+.stage{height:100vh;height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden;background:var(--paper)}
 .chapter-markers{position:absolute;inset:0;pointer-events:none}.chapter-markers i{position:absolute;width:1px;height:1px}
-.chapter-markers #opening{top:0}.chapter-markers #exploded{top:118svh}.chapter-markers #constraints{top:218svh}.chapter-markers #comparison{top:353svh}.chapter-markers #resilience{top:510svh}
+.chapter-markers #opening{top:0}.chapter-markers #exploded{top:118vh;top:118svh}.chapter-markers #constraints{top:218vh;top:218svh}.chapter-markers #comparison{top:353vh;top:353svh}.chapter-markers #resilience{top:510vh;top:510svh}
 .photo-stage{position:absolute;inset:0;z-index:0;perspective:1600px;overflow:hidden;touch-action:pan-y}
 .photo-stage.is-detail{cursor:grab}.photo-stage.is-dragging{cursor:grabbing}
 .photo-world{position:absolute;top:0;left:0;width:1672px;height:941px;transform-origin:0 0;will-change:transform;transform-style:preserve-3d;pointer-events:none}
