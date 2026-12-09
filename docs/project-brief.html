@@ -63,9 +63,9 @@ a{color:var(--green)}
     <ol>
       <li>Reserve lines that are already committed.</li>
       <li>Order requests by urgency then arrival time (or arrival time only for the baseline).</li>
-      <li>Keep only active vehicles that serve the zone and overlap the receiving window.</li>
+      <li>Keep only active vehicles that serve the zone and overlap the receiving window (midnight allowed).</li>
       <li>Assign the most that stock and vehicle capacity allow, local vans before flexible ones.</li>
-      <li>Give every leftover request a reason.</li>
+      <li>Optional local improvement step; give every leftover request a reason.</li>
     </ol>
     <p style="margin-top:.06in">Deterministic code: same inputs, same plan. No model, API key or server.</p>
   </section>
@@ -74,13 +74,13 @@ a{color:var(--green)}
     <ul>
       <li>Static HTML, CSS and JavaScript. No framework, database or login.</li>
       <li>Three modules: <b>engine</b> (validate and solve), <b>workspace</b> (commit, deliver, cancel, move, outage, load sheets, CSV) and a <b>story</b> page (scroll-driven photographic tour, with a static layout for phones and reduced motion).</li>
-      <li>55 automated tests, including 200 randomized scenarios and a 2,400-action random walk.</li>
+      <li>81 automated tests, including 800 randomized scenarios and a 2,400-action random walk.</li>
       <li>Original generated illustrations of a fictional district; Lenis for scrolling.</li>
     </ul>
   </section>
   <section class="full">
     <h2>Limits</h2>
-    <p>Everything is simulated. No live tracking, route optimization, real deliveries or real-world impact is claimed. One browser, no accounts or sync. A coordinator still has to verify real availability, safe transport and delivery. Built with ChatGPT, Google Gemini and Claude assisting; the working app uses no AI model.</p>
+    <p>Everything is simulated. No live tracking, route optimization, real deliveries or real-world impact is claimed. Travel time is a typed-in estimate. One browser, no accounts or sync. A coordinator must verify real availability and delivery. Built with ChatGPT, Google Gemini and Claude assisting; the working app uses no AI model.</p>
   </section>
 </main>
 <footer>

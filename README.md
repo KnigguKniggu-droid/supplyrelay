@@ -45,9 +45,10 @@ The planner is plain deterministic code in [`dist/engine.mjs`](dist/engine.mjs).
 
 1. **Lock what is already committed.** Dispatched and delivered lines are reserved first, so replanning never overwrites them.
 2. **Order the requests.** Urgency first sorts by urgency (critical, high, standard), then by submission time. First come first served sorts by submission time only.
-3. **Find the vehicles that can serve each request.** A vehicle must be active, serve the request's zone (or be a flexible vehicle that serves any zone) and have a shift that overlaps the receiving window.
+3. **Find the vehicles that can serve each request.** A vehicle must be active, serve the request's zone (or be a flexible vehicle that serves any zone) and have a shift that overlaps the receiving window. A window or shift whose end is earlier than its start runs past midnight. If travel minutes were entered, the vehicle must also be able to reach the stop, after its earlier stops, before the window closes.
 4. **Fill item by item.** For each item the planner assigns the most it can: the smaller of the remaining demand, the remaining stock and what fits in the vehicle's remaining cargo units. Local vehicles come before flexible ones, then earlier shift end, then more spare capacity.
-5. **Explain what is left.** Anything unassigned gets a reason: insufficient stock, no compatible active vehicle, vehicle capacity exhausted, or stock and cargo already given to earlier requests.
+5. **Optionally improve the plan.** With the improvement pass on, a single local step moves planned loads (never locked ones) between vehicles to make room for demand that was left over. It can only add units.
+6. **Explain what is left.** Anything unassigned gets a reason: insufficient stock, no compatible active vehicle, no time left after earlier stops and travel, vehicle capacity exhausted, or stock and cargo already given to earlier requests.
 
 Different item types are never substituted for each other. The result is a feasible, explainable plan, not a proof of global optimality or fairness.
 
@@ -85,7 +86,7 @@ Then open `http://localhost:8080` for the story or `http://localhost:8080/worksp
 
 ## Reproducible validation
 
-Run `npm test` with Node.js 20+. All 55 tests include 200 randomized scenarios, a random walk of 2,400 coordinator actions (commit, cancel, move, edit, remove, outage), conservation checks, deterministic output, outages, invalid input, edge cases (zero stock, every van offline, one request, very large numbers, ties in any input order), CSV read back with a parser, damaged saved data, committed-line preservation, and the two outage walkthroughs shown in the demo. They also cover the workspace logic: saved work, commit, delivery and undo, cancelling and moving a dispatch, load sheets, outage and restore, edits, removal with undo, and CSV.
+Run `npm test` with Node.js 20+. All 81 tests include 200 randomized scenarios, 600 more seeded scenarios that check the improvement pass never moves a locked load or lowers anyone's coverage, midnight windows, the travel-time estimate, totals by item, a random walk of 2,400 coordinator actions (commit, cancel, move, edit, remove, outage), conservation checks, deterministic output, outages, invalid input, edge cases (zero stock, every van offline, one request, very large numbers, ties in any input order), CSV read back with a parser, damaged saved data, committed-line preservation, and the two outage walkthroughs shown in the demo. They also cover the workspace logic: saved work, commit, delivery and undo, cancelling and moving a dispatch, load sheets, outage and restore, edits, removal with undo, and CSV.
 
 | Seed metric | Urgency-aware | First come |
 |---|---:|---:|
