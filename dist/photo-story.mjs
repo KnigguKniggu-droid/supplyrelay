@@ -16,7 +16,8 @@ let preferenceOverride=null,manuallyPaused=false,paused=motion.matches||compact.
 // The full photograph replaces the small blurred copy only once it has decoded.
 const lqip=document.querySelector('#photo-lqip');let photoLoaded=false;
 const photoDone=()=>{photoLoaded=true;photo.classList.add('is-loaded');dirty=true;kick()};
-const photoDecode=()=>photo.decode().catch(()=>{}).then(photoDone);
+// decode() can stay pending for seconds on a hidden image, so the photograph is shown after 600 ms at the latest.
+const photoDecode=()=>{let shown=false;const show=()=>{if(!shown){shown=true;photoDone()}};photo.decode().catch(()=>{}).then(show);setTimeout(show,600)};
 if(photo.complete&&photo.naturalWidth)photoDecode();else{photo.addEventListener('load',photoDecode,{once:true});photo.addEventListener('error',photoDone,{once:true})}
 // The three exploded photographs are only needed once the reader starts to scroll, so they load after the first paint and the aerial hero stays first.
 const moduleImgs=[...world.querySelectorAll('.photo-module img[data-src]')];let modulesReady=false,modulesLoading=false;
