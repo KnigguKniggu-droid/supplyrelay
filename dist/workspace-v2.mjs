@@ -687,8 +687,6 @@ function renderRequests(plan) {
         esc(r.name) +
         '</b><small>' +
         esc(r.zone) +
-        ' · #' +
-        esc(r.id) +
         '</small></td><td>' +
         badge(r.urgency) +
         '</td><td>' +
