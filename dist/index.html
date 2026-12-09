@@ -26,7 +26,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
 <section id="story" class="story" aria-label="From donation to delivery">
   <div class="chapter-markers" aria-hidden="true"><i id="opening"></i><i id="exploded"></i><i id="constraints"></i><i id="comparison"></i><i id="resilience"></i></div>
   <div class="stage">
-    <div class="photo-stage" id="photo-stage" aria-label="Photographic exploded view of the relief distribution district">
+    <div class="photo-stage" id="photo-stage" role="group" aria-label="Photographic exploded view of the relief distribution district">
       <div class="photo-world" id="photo-world">
         <img class="photo-lqip" id="photo-lqip" src="./film/aerial-480.webp" width="1672" height="941" alt="" aria-hidden="true">
         <img class="reference-photo" id="reference-photo" src="./film/aerial.webp" srcset="./film/aerial-480.webp 480w, ./film/aerial-800.webp 800w, ./film/aerial-1200.webp 1200w, ./film/aerial.webp 1672w" sizes="min(100vw, 1672px)" width="1672" height="941" alt="Photoreal miniature relief neighborhood in an open timber crate" fetchpriority="high">
@@ -49,7 +49,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
       <img src="./film/hub-exploded.webp?v=8" srcset="./film/hub-exploded-480.webp 480w, ./film/hub-exploded-800.webp 800w, ./film/hub-exploded-1200.webp 1200w, ./film/hub-exploded.webp?v=8 1672w" sizes="(max-width: 720px) 30vw, 30vw" alt="" width="1672" height="941" loading="lazy" decoding="async">
       <img src="./film/homes-exploded.webp?v=8" srcset="./film/homes-exploded-480.webp 480w, ./film/homes-exploded-800.webp 800w, ./film/homes-exploded-1200.webp 1200w, ./film/homes-exploded.webp?v=8 1752w" sizes="(max-width: 720px) 30vw, 30vw" alt="" width="1672" height="941" loading="lazy" decoding="async">
     </div>
-    <div class="delivery-flow" id="delivery-flow" aria-label="Explore the distribution workflow">
+    <div class="delivery-flow" id="delivery-flow" role="group" aria-label="Explore the distribution workflow">
       <div class="flow-steps">
         <button type="button" class="delivery-step" data-target="1"><span class="delivery-stage">Supply depot</span><strong id="overview-stock">180</strong><span class="delivery-metric">units available</span><span class="delivery-task">Check stock &amp; fleet</span></button>
         <button type="button" class="delivery-step" data-target="2"><span class="delivery-stage">Community hub</span><strong id="overview-demand">279</strong><span class="delivery-metric">units requested</span><span class="delivery-task">Prioritize requests</span></button>
@@ -57,7 +57,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px), (max-heigh
       </div>
       <div class="flow-caption"><span>Saturday Hub (sample scenario)</span><span>Urgency-first plan, not actual deliveries</span></div>
     </div>
-    <div class="photo-hotspots" id="photo-hotspots" aria-label="Explore locations">
+    <div class="photo-hotspots" id="photo-hotspots" role="group" aria-label="Explore locations">
       <button class="photo-pin" type="button" data-target="1"><i></i><span>Supply depot</span></button>
       <button class="photo-pin" type="button" data-target="2"><i></i><span>Community hub</span></button>
       <button class="photo-pin" type="button" data-target="3"><i></i><span>Receiving neighborhood</span></button>

@@ -239,6 +239,12 @@ function render() {
       dispatch: renderDispatch,
       method: renderMethod,
     }[page](plan, both);
+  // A sideways-scrolling table needs a keyboard stop, or keyboard users cannot reach its off-screen columns.
+  document.querySelectorAll('#page .table-wrap').forEach((w) => {
+    w.tabIndex = 0;
+    w.setAttribute('role', 'region');
+    w.setAttribute('aria-label', (w.closest('section')?.querySelector('h2')?.textContent || 'Data') + ' table');
+  });
   if (page === 'studio') setupRoutes(plan);
 }
 function setupRoutes(plan) {
