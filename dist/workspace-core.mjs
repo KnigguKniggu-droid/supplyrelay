@@ -1,5 +1,5 @@
 // Workspace logic that needs no page or browser storage, so it can be tested in Node.
-import { ITEMS, estimateRoute, seedState, solve, validateState } from './engine.mjs';
+import { ITEMS, estimateRoute, seedState, solve, validateState, windowOn } from './engine.mjs';
 
 export const STORAGE_KEY = 'supplyrelay-workspace-v1';
 
@@ -144,8 +144,9 @@ export function loadSheets(state) {
       // Without entered minutes keep the plain window order; with them, use the estimate's stop order.
       stops.sort((a, b) =>
         (timed ? (order.get(a.request.id) ?? 99) - (order.get(b.request.id) ?? 99) : 0) ||
-        a.request.start.localeCompare(b.request.start) || a.request.end.localeCompare(b.request.end) ||
-        a.request.name.localeCompare(b.request.name));
+        // Position on the shift, so a 23:00 window comes before a 01:00 window on a night shift.
+        (windowOn(a.request, vehicle)?.[0] ?? 0) - (windowOn(b.request, vehicle)?.[0] ?? 0) ||
+        a.request.end.localeCompare(b.request.end) || a.request.name.localeCompare(b.request.name));
       if (timed) for (const stop of stops) stop.estimate = route.stops.find((entry) => entry.request.id === stop.request.id) || null;
       const units = lines.reduce((total, line) => total + line.qty, 0);
       const cargo = lines.reduce((total, line) => total + line.qty * ITEMS[line.item].cu, 0);
@@ -258,7 +259,13 @@ export function applyEdit(state, { kind, id, newId }, values) {
     if (String(values[key] ?? '').trim() === '') throw Error('Enter ' + what + ', or 0.');
     return number(key);
   };
-  const optionalMinutes = (key) => (String(values[key] ?? '').trim() === '' ? 0 : number(key));
+  // Empty means "not used". Anything else must be a number, so a typo is refused instead of dropped.
+  const optionalMinutes = (key) => {
+    if (String(values[key] ?? '').trim() === '') return 0;
+    const minutes = number(key);
+    if (!Number.isFinite(minutes)) throw Error('Enter minutes as a whole number, or leave the box empty.');
+    return minutes;
+  };
   if (kind === 'request') {
     if (text('start') === text('end')) throw Error('Receiving end time must differ from the start time. An end earlier than the start means the window runs past midnight.');
     const demand = Object.fromEntries(Object.keys(ITEMS).map((key) => [key, number('item-' + key)]));

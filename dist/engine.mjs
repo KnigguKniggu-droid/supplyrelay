@@ -46,7 +46,7 @@ export const crossesMidnight = (window) => minutes(window.end) < minutes(window.
  * or null when it does not overlap the shift. For windows inside one day this is the plain
  * overlap test the planner has always used.
  */
-function windowFor(request, vehicle) {
+export function windowOn(request, vehicle) {
   const [vs, ve] = windowSpan(vehicle);
   const [rs, re] = windowSpan(request);
   for (const k of [0, 1, -1]) {
@@ -57,7 +57,7 @@ function windowFor(request, vehicle) {
   return null;
 }
 const compatible = (request, vehicle) =>
-  (vehicle.zone === request.zone || vehicle.zone === 'Any') && windowFor(request, vehicle) !== null;
+  (vehicle.zone === request.zone || vehicle.zone === 'Any') && windowOn(request, vehicle) !== null;
 
 /** HH:MM for a minute on a vehicle timeline; times on the next day carry a "+1" mark. */
 export function clockText(minute) {
@@ -83,7 +83,7 @@ export function estimateRoute(vehicle, requests) {
   const [vs, ve] = windowSpan(vehicle);
   const leg = vehicle.leg || 0;
   const placed = requests
-    .map((request) => ({ request, win: windowFor(request, vehicle) }))
+    .map((request) => ({ request, win: windowOn(request, vehicle) }))
     .filter((entry) => entry.win)
     .sort((a, b) => a.win[1] - b.win[1] || a.win[0] - b.win[0] || compare(a.request.id, b.request.id));
   let at = vs;
@@ -163,6 +163,16 @@ export function validateState(state) {
     requireCondition(typeof vehicle.active === 'boolean', `Vehicle ${vehicle.name} needs an availability setting.`);
     byVehicle.set(vehicle.id, vehicle);
   }
+
+  // Sums and cargo units (up to three per item) must stay exact, so refuse totals past the safe integer range.
+  const total = (values) => values.reduce((sum, value) => sum + value, 0);
+  const demandTotal = total(requests.map(request => total(Object.values(request.demand))));
+  requireCondition(
+    total(itemKeys.map(key => inventory[key])) * 3 <= Number.MAX_SAFE_INTEGER &&
+      demandTotal * 3 <= Number.MAX_SAFE_INTEGER &&
+      total(vehicles.map(vehicle => vehicle.capacity)) <= Number.MAX_SAFE_INTEGER,
+    'Stock, requests or vehicle capacity add up to more than can be counted exactly. Use smaller numbers.'
+  );
 
   const commitIds = new Set();
   const stockReserved = Object.fromEntries(itemKeys.map(key => [key, 0]));

@@ -102,7 +102,7 @@ The urgency-aware policy improves critical coverage by 70.3 percentage points in
 - Travel is arithmetic on minutes the coordinator enters. It is not route optimization, navigation or traffic modelling.
 - The policy is deliberately inspectable and repeatable, rather than claiming a global optimization guarantee. The improvement pass is a single local search step, not a proven optimum. Actual urgency and eligibility require human verification.
 - Each item type has its own totals. The single "units" figures add kits, packs and blankets together and are a rough size only. Cargo units are illustrative.
-- A window is a daily time range and may cross midnight; a plan covers one operating period, not several dates.
+- A window is a daily time range and may cross midnight; a plan covers one operating period, not several dates. Submission times are compared as clock times within a day, so first come first served does not model orders that straddle midnight.
 - Demo comparisons are scenario-bound and should not be presented as established performance or real-world impact.
 
 ## Project links
