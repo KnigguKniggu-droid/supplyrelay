@@ -158,7 +158,7 @@ test('invalid edits are refused with a message and leave the scenario untouched'
     'item-hygiene': '1', 'item-school': '1', 'item-pantry': '1', 'item-blanket': '1',
   };
   const bad = [
-    { name: '   ' }, { urgency: '9' }, { start: '12:00', end: '09:00' }, { start: '' }, { zone: 'Moon' },
+    { name: '   ' }, { urgency: '9' }, { start: '12:00', end: '12:00' }, { start: '' }, { zone: 'Moon' },
     { 'item-hygiene': '-1' }, { 'item-hygiene': '1.5' }, { 'item-hygiene': 'abc' }, { 'item-hygiene': '1e30' },
   ];
   for (const change of bad) {
@@ -184,7 +184,7 @@ test('invalid stock and vehicle edits are refused and leave the scenario untouch
     ['vehicle', fleet, { capacity: '2.5' }],
     ['vehicle', fleet, { capacity: 'big' }],
     ['vehicle', fleet, { name: '  ' }],
-    ['vehicle', fleet, { start: '13:00', end: '09:00' }],
+    ['vehicle', fleet, { start: '13:00', end: '13:00' }],
     ['vehicle', fleet, { zone: 'Moon' }],
   ];
   for (const [kind, base, change] of attempts) {

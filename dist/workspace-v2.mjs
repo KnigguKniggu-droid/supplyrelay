@@ -1,4 +1,4 @@
-import { ITEMS, seedState, solve } from './engine.mjs';
+import { ITEMS, clockText, seedState, solve } from './engine.mjs';
 import {
   STORAGE_KEY,
   applyEdit,
@@ -84,12 +84,21 @@ const persist = () => {
 };
 const urgency = (n) => (n === 3 ? 'Critical' : n === 2 ? 'High' : 'Standard');
 const urgencyClass = (n) => (n === 3 ? 'critical' : n === 2 ? 'high' : 'standard');
+// A window that ends before it starts runs into the next day.
+const windowText = (w) => esc(w.start) + '–' + esc(w.end) + (w.end < w.start ? ' (next day)' : '');
 const unit = (n) => Number(n || 0).toLocaleString('en-US');
 // "1 Blanket", "2 Blankets": every item label is a plural noun, so drop the s for a count of one.
 const qtyLabel = (qty, item) => {
   const label = itemLabel(item);
   return unit(qty) + ' ' + (Number(qty) === 1 ? label.replace(/s$/, '') : label);
 };
+// "20 Hygiene kits, 5 Pantry packs": each item type counted on its own, never added together.
+const itemSummary = (lines) =>
+  items
+    .map((k) => [k, sum(lines.filter((l) => l.item === k))])
+    .filter(([, qty]) => qty > 0)
+    .map(([k, qty]) => qtyLabel(qty, k))
+    .join(', ') || 'Nothing';
 const unitsWord = (n) => unit(n) + (Number(n) === 1 ? ' unit' : ' units');
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const exactPct = (a, b) => (b ? ((a / b) * 100).toFixed(1) : '0.0');
@@ -488,9 +497,7 @@ function fleetCards(plan) {
         '</b><small>' +
         esc(v.zone) +
         ' / ' +
-        esc(v.start) +
-        '–' +
-        esc(v.end) +
+        windowText(v) +
         '</small></div>' +
         (!v.active ? '<span class="priority-label critical">Offline</span>' : '') +
         '</div>' +
@@ -560,9 +567,7 @@ function renderStudio(plan, both) {
         '</b><small>' +
         esc(r.zone) +
         ' / ' +
-        esc(r.start) +
-        '–' +
-        esc(r.end) +
+        windowText(r) +
         '</small></div>' +
         badge(r.urgency) +
         '</div><div class="request-progress"><span><b>' +
@@ -628,6 +633,13 @@ function renderStudio(plan, both) {
         unit(state.vehicles.filter((v) => !v.active).length) +
         ' offline</span>'
       : '') +
+    button(
+      state.improve ? 'Improvement pass: on' : 'Improvement pass: off',
+      'toggle-improve',
+      'ghost',
+      'sliders',
+      'aria-pressed="' + Boolean(state.improve) + '"'
+    ) +
     button(shock ? 'Restore fleet' : 'Simulate van outage', 'shock', 'ghost') +
     '</div></div>' +
     '<section class="summary-strip" aria-label="Allocation summary"><div class="summary-primary"><span>Critical demand assigned</span><strong>' +
@@ -707,7 +719,7 @@ function renderStudio(plan, both) {
     '</div></div><div class="flow-bottom"><span>Connections show assignments, not road routes. CU = illustrative cargo units.</span><button class="text-button" data-page="method">Allocation rules</button></div></section>' +
     '<section class="policy-comparison">' +
     panelHead('Compare allocation policies', 'Same demand, stock and fleet availability.') +
-    '<div class="policy-table"><div class="policy-row policy-heading"><span>Policy</span><span>Critical demand covered</span><span>All units assigned</span></div><div class="policy-row ' +
+    '<div class="policy-table"><div class="policy-row policy-heading"><span>Policy</span><span>Critical demand covered</span><span>All items assigned (units added together)</span></div><div class="policy-row ' +
     (mode === 'priority' ? 'selected-policy' : '') +
     '"><b>Urgency first</b><div class="policy-coverage"><span>' +
     unit(priority.criticalAllocated) +
@@ -745,6 +757,7 @@ function renderStudio(plan, both) {
         unit(fifo.allocated) +
         '.') +
     '</p></section>' +
+    itemTotalsSection(plan) +
     '<div class="section-grid"><section class="panel" id="unmet" tabindex="-1">' +
     panelHead('Unmet requests', issues.length + (issues.length === 1 ? ' item line' : ' item lines') + ' with remaining need.') +
     '<div class="issue-list">' +
@@ -774,6 +787,32 @@ function renderStudio(plan, both) {
     '</div></div><div class="panel-foot"><button class="text-button" data-page="dispatch">Open dispatch log</button></div></section></div>'
   );
 }
+/** Each item type on its own: a kit, a pack and a blanket are different things, so they are never summed here. */
+function itemTotalsSection(plan) {
+  const note = !state.improve
+    ? ''
+    : plan.improvement && plan.improvement.added
+    ? ' The improvement pass moved ' + plan.improvement.moved + (plan.improvement.moved === 1 ? ' planned load' : ' planned loads') + ' between vehicles to place ' + unitsWord(plan.improvement.added) + ' more. Locked dispatches were not touched.'
+    : ' The improvement pass found nothing it could add to this plan.';
+  return (
+    '<section class="panel item-totals">' +
+    panelHead(
+      'Totals by item type',
+      'Each item is counted on its own, because a kit, a pack and a blanket are different things. The single unit totals elsewhere add them together and are only a rough size.' + note
+    ) +
+    '<div class="table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Requested</th><th>Assigned</th><th>Still unmet</th><th>Critical requests covered</th></tr></thead><tbody>' +
+    items
+      .map((k) => {
+        const t = plan.byItem[k];
+        return (
+          '<tr><td><b>' + esc(itemLabel(k)) + '</b></td><td>' + unit(t.requested) + '</td><td>' + unit(t.allocated) +
+          '</td><td>' + unit(t.requested - t.allocated) + '</td><td>' + unit(t.criticalAllocated) + ' of ' + unit(t.criticalRequested) + '</td></tr>'
+        );
+      })
+      .join('') +
+    '</tbody></table></div></section>'
+  );
+}
 function renderRequests(plan) {
   let rows = state.requests
     .map((r) => {
@@ -786,9 +825,7 @@ function renderRequests(plan) {
         '</small></td><td>' +
         badge(r.urgency) +
         '</td><td>' +
-        esc(r.start) +
-        '–' +
-        esc(r.end) +
+        windowText(r) +
         '</td><td>' +
         unit(s.total) +
         '</td><td>' +
@@ -874,9 +911,7 @@ function renderResources(plan) {
           '</b></td><td>' +
           esc(v.zone) +
           '</td><td>' +
-          esc(v.start) +
-          '–' +
-          esc(v.end) +
+          windowText(v) +
           '</td><td>' +
           unit(used) +
           ' / ' +
@@ -907,36 +942,50 @@ function loadSheetSection() {
     '<section class="panel load-sheets">' +
     panelHead(
       'Load sheets',
-      'What each vehicle still has to hand over, ordered by receiving window. Not a route. Sample data only.',
+      'What each vehicle still has to hand over. Stops follow the receiving windows; when you enter minutes between stops, arrival times are estimates from those minutes, not a navigation route. Sample data only.',
       button('Print load sheets', 'print-sheets', 'ghost')
     ) +
     sheets
       .map(
-        ({ vehicle, stops, units, cargo }) =>
+        ({ vehicle, stops, cargo, timed, returnsBy, lateCount }) =>
           '<div class="load-sheet"><h3>' +
           esc(vehicle.name) +
           '</h3><p>Shift ' +
-          esc(vehicle.start) +
-          '–' +
-          esc(vehicle.end) +
+          windowText(vehicle) +
           ' · ' +
-          unit(units) +
-          (units === 1 ? ' unit' : ' units') +
+          esc(itemSummary(stops.flatMap((stop) => stop.lines))) +
           ' · ' +
           unit(cargo) +
           ' of ' +
           unit(vehicle.capacity) +
           ' cargo units</p>' +
+          (timed
+            ? '<p class="muted">Estimate from ' +
+              unit(vehicle.leg || 0) +
+              ' minutes between stops and the unloading minutes entered. Last stop done by about ' +
+              esc(clockText(returnsBy)) +
+              '.' +
+              (lateCount
+                ? ' <b>' + lateCount + (lateCount === 1 ? ' stop is' : ' stops are') + ' likely to miss its window.</b>'
+                : '') +
+              '</p>'
+            : '') +
           (vehicle.active ? '' : '<p class="sheet-warning"><b>This vehicle is offline. Do not hand this sheet to a driver.</b></p>') +
-          '<div class="table-wrap"><table class="data-table"><thead><tr><th>Window</th><th>Recipient</th><th>Zone</th><th>Items</th><th>Received</th></tr></thead><tbody>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>Window</th>' + (timed ? '<th>Estimated arrival</th>' : '') + '<th>Recipient</th><th>Zone</th><th>Items</th><th>Received</th></tr></thead><tbody>' +
           stops
             .map(
-              ({ request, lines }) =>
+              ({ request, lines, estimate }) =>
                 '<tr><td>' +
-                esc(request.start) +
-                '–' +
-                esc(request.end) +
-                '</td><td><b>' +
+                windowText(request) +
+                '</td>' +
+                (timed
+                  ? '<td>' +
+                    (estimate
+                      ? esc(clockText(estimate.start)) + (estimate.late ? ' <b>(too late)</b>' : '')
+                      : '—') +
+                    '</td>'
+                  : '') +
+                '<td><b>' +
                 esc(request.name) +
                 '</b></td><td>' +
                 esc(request.zone) +
@@ -1048,10 +1097,10 @@ function renderMethod() {
     ) +
     '<section class="panel method-panel">' +
     panelHead('Allocation rules', '') +
-    '<div class="method-grid"><article><h3>Check feasibility</h3><p>Require vehicle and recipient time-window overlap and compatible zones. Exclude offline vehicles from new allocations.</p></article><article><h3>Respect constraints</h3><p>For each eligible line, cap by remaining demand, inventory and cargo capacity. Cargo units are illustrative volume weights.</p></article><article><h3>Prioritize need</h3><p>In urgency-aware mode, critical requests come first; ties use submission time. Compare with first-come-first-served using the same inputs.</p></article><article><h3>Commit & adapt</h3><p>Dispatched or delivered lines reserve inventory and capacity. If a vehicle becomes unavailable, recompute only the uncommitted plan. Only the coordinator can move or cancel a dispatch.</p></article></div></section>' +
+    '<div class="method-grid"><article><h3>Check feasibility</h3><p>Require vehicle and recipient time-window overlap (windows may cross midnight) and compatible zones. If you entered travel or unloading minutes, also require that the vehicle can reach the stop before its window closes. Exclude offline vehicles from new allocations.</p></article><article><h3>Respect constraints</h3><p>For each eligible line, cap by remaining demand, inventory and cargo capacity. Cargo units are illustrative volume weights.</p></article><article><h3>Prioritize need</h3><p>In urgency-aware mode, critical requests come first; ties use submission time. Compare with first-come-first-served using the same inputs.</p></article><article><h3>Commit & adapt</h3><p>Dispatched or delivered lines reserve inventory and capacity. If a vehicle becomes unavailable, recompute only the uncommitted plan. Only the coordinator can move or cancel a dispatch.</p></article></div></section>' +
     '<section class="panel method-panel">' +
     panelHead('Scope and limitations', '') +
-    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Repeatable matching that respects cargo limits and vehicle availability, a side-by-side policy comparison, and a reason for every unmet request</li><li>Simulated vehicle outages with automatic replanning, a log kept in this browser, and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li><li>Printable load sheets showing what each vehicle still has to hand over</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional; no live partner data, actual route optimization, verified delivery, multi-user synchronization or external messages are provided. Vehicle windows model overlap, not route sequencing or travel time. The urgency-aware heuristic is not a globally optimal solver. All quantities and cargo units are user-entered or demonstration values. A unit is one kit, pack or blanket, so unit totals add unlike items. Time windows fall within one day and cannot cross midnight.</p><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=31" download>Download source</a></p></div></section>'
+    '<div class="method-copy"><h3>Working features</h3><ul><li>Editable organization requests and donation inventory</li><li>Repeatable matching that respects cargo limits and vehicle availability, a side-by-side policy comparison, and a reason for every unmet request</li><li>Totals for each item type, so kits, packs and blankets are never only added together</li><li>Receiving windows and shifts that run past midnight, such as 22:00 to 02:00</li><li>An optional travel-time estimate: type the minutes between stops and the unloading minutes, and the plan skips a stop a vehicle cannot reach before its window closes</li><li>An optional improvement pass that tries to place unmet demand by moving planned loads between vehicles</li><li>Simulated vehicle outages with automatic replanning, a log kept in this browser, and CSV export</li><li>Adding and removing requests and vehicles, cancelling a dispatch and undoing a delivery confirmation</li><li>Moving a dispatched load off an offline vehicle when another vehicle can take all of it</li><li>Printable load sheets showing what each vehicle still has to hand over</li></ul><h3>Limitations</h3><p>SupplyRelay is a single-browser prototype. The scenario is fictional, and every quantity, cargo unit and minute is typed in or is a demonstration value. It has no live partner data and does not confirm deliveries: &ldquo;Confirm delivery&rdquo; records what the coordinator clicks. It sends no external messages.</p><ul><li><b>One browser.</b> Data is saved only in this browser. Several people cannot share or edit one plan, because that needs a server and accounts, which this project does not have.</li><li><b>Travel.</b> The estimate is arithmetic on the minutes you enter, visiting stops by earliest closing time. It uses no maps, road distances or traffic, and it is not route optimization. With no minutes entered, only window overlap is checked.</li><li><b>Not a proven optimum.</b> The urgency-aware method is a greedy heuristic, and the improvement pass is one local search step. Neither is a globally optimal solver.</li><li><b>Units.</b> Each item has its own totals. The single unit counts elsewhere add unlike items and are a rough size, not a measure of need. Cargo units are illustrative, not weight or volume.</li><li><b>Time.</b> A window is a daily time range and may cross midnight. A plan covers one operating period, not several dates.</li></ul><h3>AI development disclosure</h3><p>ChatGPT, Google Gemini and Claude supported product ideation, architecture, design and code development. The live planning engine uses deterministic logic, not an LLM.</p><h3>Project materials</h3><p><a class="button ghost" href="./" target="_blank" rel="noopener">Open the story page</a> <a class="button ghost" href="./source.zip?v=31" download>Download source</a></p></div></section>'
   );
 }
 function openDialog(title, body, footer = '') {
@@ -1082,9 +1131,7 @@ function inspect(id) {
       '<span>' +
       esc(r.zone) +
       ' · ' +
-      esc(r.start) +
-      '–' +
-      esc(r.end) +
+      windowText(r) +
       '</span></div><div class="inspect-count"><strong>' +
       unit(s.allocated) +
       ' / ' +
@@ -1165,6 +1212,12 @@ function select(label, name, value, options) {
     '</select></label>'
   );
 }
+function optionalField(label, name, value, extra = '') {
+  return (
+    '<label class="field"><span>' + label + '</span><input name="' + name + '" type="number" inputmode="numeric" value="' +
+    esc(value) + '" ' + extra + '></label>'
+  );
+}
 function formRequest(id) {
   const r = id ? getReq(id) : null;
   const locked = state.committed.filter((l) => l.requestId === id);
@@ -1189,7 +1242,8 @@ function formRequest(id) {
       field('Submitted at', 'submitted', r?.submitted || '08:30', 'time') +
       field('Receive from', 'start', r?.start || '09:00', 'time') +
       field('Receive until', 'end', r?.end || '13:00', 'time') +
-      '</div><h3>Requested items</h3><div class="form-grid">' +
+      optionalField('Minutes to unload (optional)', 'unload', r?.unload || '', 'min="0" max="600" step="1" placeholder="0"') +
+      '</div><p class="muted">An end time earlier than the start means the window runs past midnight, for example 22:00 to 02:00. Unloading minutes only matter if a vehicle has minutes between stops or the window is tight.</p><h3>Requested items</h3><div class="form-grid">' +
       items
         .map((k) =>
           field(
@@ -1262,7 +1316,8 @@ function formVehicle(id) {
       ]) +
       field('Shift begins', 'start', v.start, 'time') +
       field('Shift ends', 'end', v.end, 'time') +
-      '</div>' +
+      optionalField('Minutes between stops (optional)', 'leg', v.leg || '', 'min="0" max="600" step="1" placeholder="0"') +
+      '</div><p class="muted">An end time earlier than the start means the shift runs past midnight. Minutes between stops are yours to estimate; with them the plan skips a stop this vehicle cannot reach before its window closes. They are not looked up from a map.</p>' +
       (id ? removeControl('vehicle', id) : '') +
       '<p class="form-error" id="form-error" role="alert"></p><div class="form-actions">' +
       button('Cancel', 'close-dialog', 'ghost') +
@@ -1436,6 +1491,15 @@ document.addEventListener('click', (e) => {
       shockMessage = '';
       render();
       document.querySelector('[data-action=mode][data-mode=' + mode + ']')?.focus({ preventScroll: true });
+      break;
+    case 'toggle-improve':
+      state.improve = !state.improve;
+      previous = null;
+      shockMessage = '';
+      persist();
+      render();
+      document.querySelector('[data-action=toggle-improve]')?.focus({ preventScroll: true });
+      notify(state.improve ? 'Improvement pass on. Plan recalculated.' : 'Improvement pass off. Plan recalculated.');
       break;
     case 'show-requests':
       showAllRequests = !showAllRequests;

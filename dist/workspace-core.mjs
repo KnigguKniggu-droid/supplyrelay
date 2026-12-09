@@ -1,5 +1,5 @@
 // Workspace logic that needs no page or browser storage, so it can be tested in Node.
-import { ITEMS, seedState, solve, validateState } from './engine.mjs';
+import { ITEMS, estimateRoute, seedState, solve, validateState } from './engine.mjs';
 
 export const STORAGE_KEY = 'supplyrelay-workspace-v1';
 
@@ -125,8 +125,10 @@ export function moveDispatch(state, lineId, vehicleId) {
 }
 
 /**
- * What each vehicle still has to hand over: dispatched, not yet delivered lines, grouped by stop
- * and ordered by receiving window. This is a checklist, not a route.
+ * What each vehicle still has to hand over: dispatched, not yet delivered lines, grouped by stop.
+ * Stops are ordered by receiving window; once minutes are entered they follow the planner's travel-time
+ * estimate (earliest closing time first). `estimate` is set only when minutes between stops or unloading minutes were entered for
+ * this vehicle; it is arithmetic on those minutes, not a road route.
  */
 export function loadSheets(state) {
   const open = state.committed.filter((line) => line.status === 'dispatched');
@@ -135,11 +137,19 @@ export function loadSheets(state) {
       const lines = open.filter((line) => line.vehicleId === vehicle.id);
       const stops = state.requests
         .filter((request) => lines.some((line) => line.requestId === request.id))
-        .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.name.localeCompare(b.name))
         .map((request) => ({ request, lines: lines.filter((line) => line.requestId === request.id) }));
+      const timed = (vehicle.leg || 0) > 0 || stops.some((stop) => (stop.request.unload || 0) > 0);
+      const route = estimateRoute(vehicle, stops.map((stop) => stop.request));
+      const order = new Map(route.stops.map((stop, index) => [stop.request.id, index]));
+      // Without entered minutes keep the plain window order; with them, use the estimate's stop order.
+      stops.sort((a, b) =>
+        (timed ? (order.get(a.request.id) ?? 99) - (order.get(b.request.id) ?? 99) : 0) ||
+        a.request.start.localeCompare(b.request.start) || a.request.end.localeCompare(b.request.end) ||
+        a.request.name.localeCompare(b.request.name));
+      if (timed) for (const stop of stops) stop.estimate = route.stops.find((entry) => entry.request.id === stop.request.id) || null;
       const units = lines.reduce((total, line) => total + line.qty, 0);
       const cargo = lines.reduce((total, line) => total + line.qty * ITEMS[line.item].cu, 0);
-      return { vehicle, stops, units, cargo };
+      return { vehicle, stops, units, cargo, timed, returnsBy: timed ? route.returnsBy : null, lateCount: timed ? route.lateCount : 0 };
     })
     .filter((sheet) => sheet.stops.length);
 }
@@ -167,6 +177,7 @@ const SHORT_REASONS = {
   'Insufficient stock': 'out of stock',
   'Compatible vehicle capacity exhausted': 'no vehicle space',
   'No active zone/time-compatible vehicle': 'no vehicle for its zone and hours',
+  'No time left on compatible vehicles after earlier stops and travel': 'no time left after earlier stops and travel',
   'Available inventory or cargo allocated to earlier requests': 'supplies went to earlier requests',
 };
 
@@ -247,8 +258,9 @@ export function applyEdit(state, { kind, id, newId }, values) {
     if (String(values[key] ?? '').trim() === '') throw Error('Enter ' + what + ', or 0.');
     return number(key);
   };
+  const optionalMinutes = (key) => (String(values[key] ?? '').trim() === '' ? 0 : number(key));
   if (kind === 'request') {
-    if (text('start') >= text('end')) throw Error('Receiving end time must be after the start time.');
+    if (text('start') === text('end')) throw Error('Receiving end time must differ from the start time. An end earlier than the start means the window runs past midnight.');
     const demand = Object.fromEntries(Object.keys(ITEMS).map((key) => [key, number('item-' + key)]));
     if (!Object.values(demand).some((quantity) => quantity > 0)) throw Error('Enter at least one requested item.');
     if (!text('name').trim()) throw Error('Enter an organization name.');
@@ -262,13 +274,18 @@ export function applyEdit(state, { kind, id, newId }, values) {
       end: text('end'),
       demand,
     };
+    // Optional minutes are only stored when entered, so a scenario that never uses them stays as it was.
+    const unload = optionalMinutes('unload');
     const existing = next.requests.find((entry) => entry.id === request.id);
-    if (existing) Object.assign(existing, request);
-    else next.requests.push(request);
+    if (existing) {
+      Object.assign(existing, request);
+      if (unload) existing.unload = unload;
+      else delete existing.unload;
+    } else next.requests.push(unload ? { ...request, unload } : request);
   } else if (kind === 'inventory') {
     for (const key of Object.keys(ITEMS)) next.inventory[key] = required('item-' + key, 'a stock quantity for ' + ITEMS[key].label);
   } else {
-    if (text('start') >= text('end')) throw Error('Shift end time must be after the start time.');
+    if (text('start') === text('end')) throw Error('Shift end time must differ from the start time. An end earlier than the start means the shift runs past midnight.');
     if (!text('name').trim()) throw Error('Enter a vehicle name.');
     const changes = {
       name: text('name').trim(),
@@ -278,9 +295,13 @@ export function applyEdit(state, { kind, id, newId }, values) {
       start: text('start'),
       end: text('end'),
     };
+    const leg = optionalMinutes('leg');
     const existing = next.vehicles.find((vehicle) => vehicle.id === id);
-    if (existing) Object.assign(existing, changes);
-    else next.vehicles.push({ id: newId, ...changes });
+    if (existing) {
+      Object.assign(existing, changes);
+      if (leg) existing.leg = leg;
+      else delete existing.leg;
+    } else next.vehicles.push(leg ? { id: newId, ...changes, leg } : { id: newId, ...changes });
   }
   validateState(next);
   return next;

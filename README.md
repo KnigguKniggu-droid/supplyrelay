@@ -33,6 +33,10 @@ This is a real coordination challenge, not a claim of measured harm caused by FC
 - Lets the coordinator add or remove requests and vehicles (with undo), cancel a dispatch, and undo a delivery confirmation.
 - Offers to move a dispatched load off an offline vehicle when another vehicle can take all of it. Replanning never does this on its own.
 - Prints a load sheet for each vehicle, ordered by receiving window. It is not a route.
+- Shows totals for each item type (kits, packs, blankets) on their own, beside the combined unit counts.
+- Accepts receiving windows and shifts that run past midnight (an end earlier than the start).
+- Optionally takes minutes between stops (per vehicle) and unloading minutes (per request). With them it orders each vehicle's stops by earliest closing time, estimates arrival times on the load sheet, and leaves a stop unplanned when the vehicle could not reach it before its window closes. The minutes are typed in; there are no maps, distances or traffic.
+- Has an optional, off-by-default improvement pass that tries to place unmet demand by moving planned (never locked) loads between vehicles. It can only add units. On the sample scenario it finds nothing to add, so the published numbers do not change.
 - Preserves the current demo state locally on one browser/device.
 
 ## How the allocator decides
@@ -93,9 +97,12 @@ The urgency-aware policy improves critical coverage by 70.3 percentage points in
 
 ## Scope and limitations
 
-- Single-device, local-browser persistence: no account system, network synchronization, real-time provider integrations, or multi-user messaging.
-- No real personal records, emergency dispatch, navigation, or guaranteed delivery. This is a small-group coordination prototype, not an official response system.
-- The policy is deliberately inspectable and repeatable, rather than claiming a global optimization guarantee. Actual urgency and eligibility require human verification.
+- Single-device, local-browser persistence: no account system, network synchronization or multi-user editing. Sharing one plan between people would need a server, which this project does not have.
+- The scenario is fictional. There is no live partner data, no real personal records, no emergency dispatch and no external messages. "Confirm delivery" records what the coordinator clicks; it does not verify a delivery.
+- Travel is arithmetic on minutes the coordinator enters. It is not route optimization, navigation or traffic modelling.
+- The policy is deliberately inspectable and repeatable, rather than claiming a global optimization guarantee. The improvement pass is a single local search step, not a proven optimum. Actual urgency and eligibility require human verification.
+- Each item type has its own totals. The single "units" figures add kits, packs and blankets together and are a rough size only. Cargo units are illustrative.
+- A window is a daily time range and may cross midnight; a plan covers one operating period, not several dates.
 - Demo comparisons are scenario-bound and should not be presented as established performance or real-world impact.
 
 ## Project links

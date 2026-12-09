@@ -4,6 +4,13 @@
  * Cargo units express a simplified, discrete capacity model, not weight/volume
  * measurements. All inputs are operator-provided. No routing or optimality claim.
  * Inventory is the gross stock for the scenario, including locked commitments.
+ *
+ * Optional extras, all off unless the operator enters them:
+ *  - A window whose end is earlier than its start runs past midnight into the next day.
+ *  - vehicle.leg (minutes between stops) and request.unload (minutes at a stop) switch on a
+ *    stop-order estimate: stops are visited by earliest closing time and a stop that cannot be
+ *    reached in time is not planned. The minutes are typed in; nothing is looked up or routed.
+ *  - state.improve = true runs one local improvement pass after the greedy plan.
  */
 
 export const ITEMS = Object.freeze({
@@ -20,10 +27,87 @@ const integer = (v) => Number.isSafeInteger(v) && v >= 0;
 const clock = (s) => typeof s === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s);
 const minutes = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const DAY = 1440;
+const MAX_MINUTES = 600;
+const optionalMinutes = (v) => v === undefined || (Number.isSafeInteger(v) && v >= 0 && v <= MAX_MINUTES);
+
+/** A window as [start, end) in minutes; an end that is not after the start runs into the next day. */
+export function windowSpan(window) {
+  const start = minutes(window.start);
+  const end = minutes(window.end);
+  return [start, end > start ? end : end + DAY];
+}
+
+/** True when the window ends the next day. */
+export const crossesMidnight = (window) => minutes(window.end) < minutes(window.start);
+
+/**
+ * The receiving window placed on the vehicle's own timeline (shift start = its start minute),
+ * or null when it does not overlap the shift. For windows inside one day this is the plain
+ * overlap test the planner has always used.
+ */
+function windowFor(request, vehicle) {
+  const [vs, ve] = windowSpan(vehicle);
+  const [rs, re] = windowSpan(request);
+  for (const k of [0, 1, -1]) {
+    const s = rs + k * DAY;
+    const e = re + k * DAY;
+    if (Math.max(s, vs) < Math.min(e, ve)) return [s, e];
+  }
+  return null;
+}
 const compatible = (request, vehicle) =>
-  (vehicle.zone === request.zone || vehicle.zone === 'Any') &&
-  Math.max(minutes(request.start), minutes(vehicle.start)) <
-    Math.min(minutes(request.end), minutes(vehicle.end));
+  (vehicle.zone === request.zone || vehicle.zone === 'Any') && windowFor(request, vehicle) !== null;
+
+/** HH:MM for a minute on a vehicle timeline; times on the next day carry a "+1" mark. */
+export function clockText(minute) {
+  const day = Math.floor(minute / DAY);
+  const m = ((minute % DAY) + DAY) % DAY;
+  const text = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  return day > 0 ? text + ' (+' + day + ')' : text;
+}
+
+const hasTravelCosts = (vehicle, requests) =>
+  (vehicle.leg || 0) > 0 || requests.some((request) => (request.unload || 0) > 0);
+
+/**
+ * An estimate of one vehicle's stop order and timing. Stops are visited by earliest closing time.
+ * The vehicle leaves at the start of its shift; each stop costs vehicle.leg minutes to reach and
+ * request.unload minutes to serve, and waits for its window to open. A stop is late when service
+ * would run past the end of its window or of the shift. Not a road route.
+ * @param {object} vehicle
+ * @param {object[]} requests the requests this vehicle serves
+ * @returns {{stops: {request: object, arrive: number, start: number, finish: number, wait: number, late: boolean}[], returnsBy: number, lateCount: number}}
+ */
+export function estimateRoute(vehicle, requests) {
+  const [vs, ve] = windowSpan(vehicle);
+  const leg = vehicle.leg || 0;
+  const placed = requests
+    .map((request) => ({ request, win: windowFor(request, vehicle) }))
+    .filter((entry) => entry.win)
+    .sort((a, b) => a.win[1] - b.win[1] || a.win[0] - b.win[0] || compare(a.request.id, b.request.id));
+  let at = vs;
+  const stops = placed.map(({ request, win }) => {
+    const arrive = at + leg;
+    const start = Math.max(arrive, win[0]);
+    const finish = start + (request.unload || 0);
+    const close = Math.min(win[1], ve);
+    const late = !(start < close && finish <= close);
+    at = finish;
+    return { request, arrive, start, finish, wait: start - arrive, late };
+  });
+  return { stops, returnsBy: at, lateCount: stops.filter((stop) => stop.late).length };
+}
+
+/** Would adding one more stop to this vehicle keep the new stop and every earlier stop on time? */
+function routeAllows(vehicle, current, request) {
+  if (current.some((entry) => entry.id === request.id)) return true;
+  if (!hasTravelCosts(vehicle, [...current, request])) return true;
+  const before = estimateRoute(vehicle, current);
+  const after = estimateRoute(vehicle, [...current, request]);
+  const wasLate = new Set(before.stops.filter((stop) => stop.late).map((stop) => stop.request.id));
+  return after.stops.every((stop) => !stop.late || (stop.request.id !== request.id && wasLate.has(stop.request.id)));
+}
 
 function requireCondition(condition, message) {
   if (!condition) throw new TypeError(message);
@@ -58,7 +142,8 @@ export function validateState(state) {
     requireCondition(typeof request.name === 'string' && request.name.trim(), 'Every request needs a name.');
     requireCondition(zones.has(request.zone), `Request ${request.name} needs a valid zone.`);
     requireCondition([1, 2, 3].includes(request.urgency), `Request ${request.name} needs urgency 1, 2, or 3.`);
-    requireCondition(clock(request.start) && clock(request.end) && request.start < request.end, `Request ${request.name} needs a valid start and end time.`);
+    requireCondition(clock(request.start) && clock(request.end) && request.start !== request.end, `Request ${request.name} needs a valid start and end time. An end earlier than the start means the window runs past midnight.`);
+    requireCondition(optionalMinutes(request.unload), `Request ${request.name} needs unloading minutes between 0 and ${MAX_MINUTES}.`);
     requireCondition(clock(request.submitted), `Request ${request.name} needs a valid submission time.`);
     requireCondition(request.demand && typeof request.demand === 'object' && !Array.isArray(request.demand), `Request ${request.name} needs demand quantities.`);
     for (const [key, qty] of Object.entries(request.demand)) {
@@ -73,7 +158,8 @@ export function validateState(state) {
     requireCondition(typeof vehicle.name === 'string' && vehicle.name.trim(), 'Every vehicle needs a name.');
     requireCondition(zones.has(vehicle.zone) || vehicle.zone === 'Any', `Vehicle ${vehicle.name} needs a valid zone.`);
     requireCondition(integer(vehicle.capacity), `Vehicle ${vehicle.name} needs a non-negative integer capacity.`);
-    requireCondition(clock(vehicle.start) && clock(vehicle.end) && vehicle.start < vehicle.end, `Vehicle ${vehicle.name} needs a valid start and end time.`);
+    requireCondition(clock(vehicle.start) && clock(vehicle.end) && vehicle.start !== vehicle.end, `Vehicle ${vehicle.name} needs a valid start and end time. An end earlier than the start means the shift runs past midnight.`);
+    requireCondition(optionalMinutes(vehicle.leg), `Vehicle ${vehicle.name} needs minutes between stops from 0 to ${MAX_MINUTES}.`);
     requireCondition(typeof vehicle.active === 'boolean', `Vehicle ${vehicle.name} needs an availability setting.`);
     byVehicle.set(vehicle.id, vehicle);
   }
@@ -153,15 +239,20 @@ function allocationReason(request, vehicle, mode) {
  * Priority mode orders urgency (3 to 1), then time submitted, then ID.
  * FIFO mode uses the same constraints but orders solely by submission time (then ID).
  * Locked commitments are reserved first and returned unchanged. The input is not modified.
- * The result is a feasible plan, not a proven optimum.
+ * The result is a feasible plan, not a proven optimum. With state.improve set, one extra local
+ * pass then tries to place still-unmet demand by moving planned (never locked) loads between
+ * vehicles; it only ever adds units, so no request ends up with less than the plain plan gave it.
  * @param {object} state a scenario accepted by validateState
  * @param {'priority'|'fifo'} [mode='priority'] the allocation policy
  * @returns {{
  *   lines: object[],
  *   unmet: {requestId: string, item: string, qty: number, reason: string}[],
  *   metrics: {requested: number, allocated: number, criticalRequested: number, criticalAllocated: number, usedCU: number, totalCU: number},
+ *   byItem: Record<string, {requested: number, allocated: number, criticalRequested: number, criticalAllocated: number}>,
  *   remainingInventory: Record<string, number>,
- *   remainingCapacity: Record<string, number>
+ *   remainingCapacity: Record<string, number>,
+ *   routes: Record<string, ReturnType<typeof estimateRoute>>,
+ *   improvement: {moved: number, added: number} | null
  * }} assigned lines (planned, dispatched or delivered), unmet demand with reasons, totals, and what is left
  * @throws {TypeError} when the mode or the scenario is invalid
  */
@@ -180,6 +271,7 @@ export function solve(state, mode = 'priority') {
   const lines = [];
   const ids = new Set();
   const unmet = [];
+  const stopsOn = new Map(vehicles.map(v => [v.id, []]));
   let requested = 0;
   let criticalRequested = 0;
   for (const request of requests) {
@@ -194,7 +286,16 @@ export function solve(state, mode = 'priority') {
     remainingInventory[line.item] -= line.qty;
     remainingCapacity[line.vehicleId] -= line.cu;
     remainingDemand.get(line.requestId)[line.item] -= line.qty;
+    const stops = stopsOn.get(line.vehicleId);
+    if (!stops.some(stop => stop.id === line.requestId)) stops.push(requestLookup.get(line.requestId));
   };
+  const uniqueId = base => {
+    let id = base;
+    let suffix = 2;
+    while (ids.has(id)) id = `${base}-${suffix++}`;
+    return id;
+  };
+  const canReach = (vehicle, request) => routeAllows(vehicle, stopsOn.get(vehicle.id), request);
 
   // Preserve all operator-locked assignments before either ordering policy runs.
   for (const original of committed) {
@@ -217,9 +318,9 @@ export function solve(state, mode = 'priority') {
       if (!demand[item]) continue;
       // Keep local vehicles ahead of flexible vehicles, then favor smaller
       // deadlines and larger remaining cargo slots for deterministic results.
-      const candidates = [...eligible].sort((a, b) =>
+      const candidates = eligible.filter(v => canReach(v, request)).sort((a, b) =>
         Number(a.zone === 'Any') - Number(b.zone === 'Any') ||
-        compare(a.end, b.end) ||
+        windowSpan(a)[1] - windowSpan(b)[1] ||
         remainingCapacity[b.id] - remainingCapacity[a.id] ||
         compare(a.id, b.id)
       );
@@ -230,10 +331,7 @@ export function solve(state, mode = 'priority') {
           Math.floor(remainingCapacity[vehicle.id] / unitCU),
         );
         if (qty <= 0) continue;
-        const base = `plan-${request.id}-${vehicle.id}-${item}`;
-        let id = base;
-        let suffix = 2;
-        while (ids.has(id)) id = `${base}-${suffix++}`;
+        const id = uniqueId(`plan-${request.id}-${vehicle.id}-${item}`);
         reserve({
           id, requestId: request.id, vehicleId: vehicle.id, item, qty,
           cu: qty * unitCU, status: 'planned', reason: allocationReason(request, vehicle, mode),
@@ -243,15 +341,121 @@ export function solve(state, mode = 'priority') {
     }
   }
 
+  // Optional local improvement: for demand the plain plan could not place, try making room by
+  // moving planned loads (never locked ones) to another compatible vehicle. Every move keeps all
+  // constraints, and a trial that cannot make room is rolled back, so the pass only adds units.
+  const rebuildStops = () => {
+    for (const stops of stopsOn.values()) stops.length = 0;
+    for (const line of lines) {
+      const stops = stopsOn.get(line.vehicleId);
+      if (!stops.some(stop => stop.id === line.requestId)) stops.push(requestLookup.get(line.requestId));
+    }
+  };
+  const preferred = (a, b) =>
+    Number(a.zone === 'Any') - Number(b.zone === 'Any') ||
+    windowSpan(a)[1] - windowSpan(b)[1] ||
+    remainingCapacity[b.id] - remainingCapacity[a.id] ||
+    compare(a.id, b.id);
+  const improvePlan = () => {
+    let moved = 0;
+    let added = 0;
+    const MOVE_NOTE = ' Moved by the improvement pass to make room for another request.';
+    for (const request of ordered) {
+      const eligible = vehicles.filter(v => v.active && compatible(request, v));
+      for (const item of itemKeys) {
+        const unitCU = ITEMS[item].cu;
+        const demand = remainingDemand.get(request.id);
+        let progress = true;
+        while (progress && demand[item] > 0 && remainingInventory[item] > 0) {
+          progress = false;
+          const want = Math.min(demand[item], remainingInventory[item]);
+          for (const vehicle of eligible.filter(v => canReach(v, request)).sort(preferred)) {
+            const snapshot = {
+              lines: lines.map(line => ({ ...line })),
+              capacity: { ...remainingCapacity },
+              ids: new Set(ids),
+            };
+            let trialMoves = 0;
+            const movable = lines
+              .filter(line => line.vehicleId === vehicle.id && line.status === 'planned')
+              .sort((a, b) =>
+                requestLookup.get(a.requestId).urgency - requestLookup.get(b.requestId).urgency ||
+                compare(a.id, b.id));
+            for (const line of movable) {
+              const shortfall = want * unitCU - remainingCapacity[vehicle.id];
+              if (shortfall <= 0) break;
+              const owner = requestLookup.get(line.requestId);
+              const lineCU = ITEMS[line.item].cu;
+              const targets = vehicles
+                .filter(w => w.active && w.id !== vehicle.id && compatible(owner, w) &&
+                  remainingCapacity[w.id] >= lineCU && canReach(w, owner))
+                .sort(preferred);
+              const target = targets[0];
+              if (!target) continue;
+              const qty = Math.min(line.qty, Math.floor(remainingCapacity[target.id] / lineCU), Math.ceil(shortfall / lineCU));
+              if (qty <= 0) continue;
+              line.qty -= qty;
+              line.cu -= qty * lineCU;
+              remainingCapacity[vehicle.id] += qty * lineCU;
+              remainingCapacity[target.id] -= qty * lineCU;
+              const twin = lines.find(other => other !== line && other.status === 'planned' &&
+                other.vehicleId === target.id && other.requestId === line.requestId && other.item === line.item);
+              if (twin) {
+                twin.qty += qty;
+                twin.cu += qty * lineCU;
+              } else {
+                const id = uniqueId(`plan-${line.requestId}-${target.id}-${line.item}`);
+                ids.add(id);
+                lines.push({
+                  id, requestId: line.requestId, vehicleId: target.id, item: line.item, qty,
+                  cu: qty * lineCU, status: 'planned',
+                  reason: allocationReason(owner, target, mode) + MOVE_NOTE,
+                });
+              }
+              if (line.qty === 0) {
+                lines.splice(lines.indexOf(line), 1);
+                ids.delete(line.id);
+              }
+              rebuildStops();
+              trialMoves += 1;
+            }
+            const qty = Math.min(want, Math.floor(remainingCapacity[vehicle.id] / unitCU));
+            if (trialMoves > 0 && qty > 0) {
+              const id = uniqueId(`plan-${request.id}-${vehicle.id}-${item}`);
+              reserve({
+                id, requestId: request.id, vehicleId: vehicle.id, item, qty, cu: qty * unitCU,
+                status: 'planned',
+                reason: allocationReason(request, vehicle, mode) + ' Placed by the improvement pass after rebalancing planned loads.',
+              });
+              moved += trialMoves;
+              added += qty;
+              progress = true;
+              break;
+            }
+            lines.splice(0, lines.length, ...snapshot.lines);
+            Object.assign(remainingCapacity, snapshot.capacity);
+            ids.clear();
+            snapshot.ids.forEach(id => ids.add(id));
+            rebuildStops();
+          }
+        }
+      }
+    }
+    return { moved, added };
+  };
+  const improvement = state.improve === true ? improvePlan() : null;
+
   for (const request of ordered) {
     const eligible = vehicles.filter(v => v.active && compatible(request, v));
     for (const item of itemKeys) {
       const qty = remainingDemand.get(request.id)[item];
       if (qty <= 0) continue;
-      const hasCargo = eligible.some(v => remainingCapacity[v.id] >= ITEMS[item].cu);
+      const reachable = eligible.filter(v => canReach(v, request));
+      const hasCargo = reachable.some(v => remainingCapacity[v.id] >= ITEMS[item].cu);
       const reasons = [];
       if (remainingInventory[item] < qty) reasons.push('Insufficient stock');
       if (!eligible.length) reasons.push('No active zone/time-compatible vehicle');
+      else if (!reachable.length) reasons.push('No time left on compatible vehicles after earlier stops and travel');
       else if (!hasCargo) reasons.push('Compatible vehicle capacity exhausted');
       if (!reasons.length) reasons.push('Available inventory or cargo allocated to earlier requests');
       unmet.push({ requestId: request.id, item, qty, reason: reasons.join('; ') + '.' });
@@ -266,10 +470,27 @@ export function solve(state, mode = 'priority') {
   // valid when a shock removes a vehicle after an assignment was dispatched.
   const totalCU = vehicles.reduce((sum, v) =>
     sum + (v.active ? v.capacity : v.capacity - remainingCapacity[v.id]), 0);
+  // Units of different items are never meant to be read as one number, so each item keeps its own totals.
+  const byItem = Object.fromEntries(itemKeys.map(key => [key, { requested: 0, allocated: 0, criticalRequested: 0, criticalAllocated: 0 }]));
+  for (const request of requests) {
+    for (const key of itemKeys) {
+      const qty = request.demand[key] ?? 0;
+      byItem[key].requested += qty;
+      if (request.urgency === 3) byItem[key].criticalRequested += qty;
+    }
+  }
+  for (const line of lines) {
+    byItem[line.item].allocated += line.qty;
+    if (requestLookup.get(line.requestId).urgency === 3) byItem[line.item].criticalAllocated += line.qty;
+  }
+  const routes = Object.fromEntries(vehicles.map(v => [v.id, estimateRoute(v, stopsOn.get(v.id))]));
   return {
     lines, unmet,
     metrics: { requested, allocated, criticalRequested, criticalAllocated, usedCU, totalCU },
+    byItem,
     remainingInventory,
     remainingCapacity,
+    routes,
+    improvement,
   };
 }

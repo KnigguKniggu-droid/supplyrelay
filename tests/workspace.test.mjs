@@ -130,7 +130,7 @@ test('rejected edits explain why', () => {
   const state = seedState();
   const north = state.vehicles[0];
   const form = { kind: 'vehicle', id: north.id };
-  assert.throws(() => applyEdit(state, form, vehicleValues(north, { start: '12:00', end: '09:00' })), /after the start/);
+  assert.throws(() => applyEdit(state, form, vehicleValues(north, { start: '12:00', end: '12:00' })), /differ from the start/);
   assert.throws(() => applyEdit(state, form, vehicleValues(north, { name: '  ' })), /vehicle name/);
   const request = { kind: 'request', id: '', newId: 'R-TEST' };
   assert.throws(
