@@ -260,6 +260,17 @@ function render() {
     w.setAttribute('role', 'region');
     w.setAttribute('aria-label', ((w.closest('.load-sheet')?.querySelector('h3') || w.closest('section')?.querySelector('h2'))?.textContent.trim() || 'Data') + ' table');
   });
+  // Below 560 px these tables are laid out as cards (display:flex drops the table semantics), so restore them with roles.
+  document.querySelectorAll('#page table.card-table').forEach((t) => {
+    t.setAttribute('role', 'table');
+    t.querySelectorAll('thead,tbody').forEach((g) => g.setAttribute('role', 'rowgroup'));
+    t.querySelectorAll('tr').forEach((r) => r.setAttribute('role', 'row'));
+    t.querySelectorAll('th').forEach((c) => c.setAttribute('role', 'columnheader'));
+    t.querySelectorAll('td').forEach((c) => {
+      c.setAttribute('role', 'cell');
+      if (c.querySelector('.progress-track')) c.classList.add('has-bar');
+    });
+  });
   markChangedNumbers();
   if (page === 'studio') setupRoutes(plan);
 }
@@ -826,9 +837,9 @@ function renderRequests(plan) {
         badge(r.urgency) +
         '</td><td>' +
         windowText(r) +
-        '</td><td>' +
+        '</td><td data-label="Requested">' +
         unit(s.total) +
-        '</td><td>' +
+        '</td><td data-label="Assigned">' +
         unit(s.allocated) +
         ' ' +
         bar(s.allocated, s.total) +
@@ -849,7 +860,7 @@ function renderRequests(plan) {
     ) +
     '<section class="panel">' +
     panelHead('Request register', state.requests.length + ' organizations. Do not enter personal information.') +
-    '<div class="table-wrap"><table class="data-table"><thead><tr><th>Organization</th><th>Urgency</th><th>Receiving window</th><th>Requested</th><th>Assigned</th><th>Actions</th></tr></thead><tbody>' +
+    '<div class="table-wrap"><table class="data-table card-table"><thead><tr><th>Organization</th><th>Urgency</th><th>Receiving window</th><th>Requested</th><th>Assigned</th><th>Actions</th></tr></thead><tbody>' +
     rows +
     '</tbody></table></div>' +
     (rows ? '' : '<div class="empty">Start with your first request.</div>') +
@@ -868,7 +879,7 @@ function renderResources(plan) {
     ) +
     '<section class="panel">' +
     panelHead('Supply inventory', 'Cargo units are illustrative volume weights.') +
-    '<div class="table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Stock</th><th>Assigned</th><th>Remaining</th><th>CU per item</th></tr></thead><tbody>' +
+    '<div class="table-wrap"><table class="data-table card-table"><thead><tr><th>Item</th><th>Stock</th><th>Assigned</th><th>Remaining</th><th>CU per item</th></tr></thead><tbody>' +
     items
       .map((k) => {
         let qty = state.inventory[k] || 0,
@@ -876,13 +887,13 @@ function renderResources(plan) {
         return (
           '<tr><td><b>' +
           esc(itemLabel(k)) +
-          '</b></td><td>' +
+          '</b></td><td data-label="Stock">' +
           unit(qty) +
-          '</td><td>' +
+          '</td><td data-label="Assigned">' +
           unit(used) +
-          '</td><td>' +
+          '</td><td data-label="Remaining">' +
           unit(qty - used) +
-          '</td><td>' +
+          '</td><td data-label="CU per item">' +
           cu(k) +
           '</td></tr>'
         );
@@ -898,7 +909,7 @@ function renderResources(plan) {
         button(state.vehicles.some((v) => !v.active) ? 'Restore fleet' : 'Simulate outage', 'shock', 'ghost', 'bolt') +
         '</div>'
     ) +
-    '<div class="table-wrap"><table class="data-table"><thead><tr><th>Vehicle</th><th>Zone</th><th>Shift</th><th>Cargo assigned</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+    '<div class="table-wrap"><table class="data-table card-table"><thead><tr><th>Vehicle</th><th>Zone</th><th>Shift</th><th>Cargo assigned</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
     state.vehicles
       .map((v) => {
         const used = sum(

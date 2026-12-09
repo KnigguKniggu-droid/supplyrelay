@@ -493,3 +493,20 @@ body{font-synthesis:none}
 
 /* On wide screens set the guide's five steps in two columns so the headline totals stay on the first screen at 1280 x 800. */
 @media (min-width:1100px) { .try-it ol { display:block; columns:2; column-gap:40px } .try-it li { break-inside:avoid; margin-bottom:5px } }
+
+/* Phone Requests and Fleet tables as cards, like the Dispatch log, so Inspect, Edit and Take offline are not two swipes away. */
+@media (max-width:560px) {
+ .card-table,.card-table tbody { display:block; min-width:0; width:100% }
+ .card-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+ .card-table tbody tr { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; padding:14px 16px; border-top:1px solid var(--rule) }
+ .card-table tbody tr:first-child { border-top:0 }
+ .card-table td,.card-table td:first-child { display:block; padding:0; border:0; position:static; box-shadow:none; background:none; min-width:0 }
+ .card-table td:nth-child(1) { flex:0 0 100%; font-size:16px }
+ .card-table td:nth-child(1) small { display:inline; margin:0 0 0 8px }
+ .card-table td[data-label]::before { content:attr(data-label) " "; color:var(--muted); font-size:13px }
+ .card-table td.has-bar { flex:1 1 100% }
+ .card-table td:nth-child(6) { flex:0 0 100%; margin-top:4px }
+ .card-table .row-actions { flex-wrap:wrap; align-items:center; gap:0 20px; white-space:normal }
+ .card-table .row-actions .text-button { min-height:44px }
+ .card-table .progress-track { margin-top:4px }
+}
