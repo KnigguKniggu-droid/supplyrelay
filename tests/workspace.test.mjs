@@ -10,6 +10,7 @@ import {
   markDelivered,
   planCsv,
   removeRecord,
+  restoreRecord,
   strandedLines,
   toggleOutage,
   toggleVehicle,
@@ -195,10 +196,10 @@ test('a vehicle can be added and removed, and so can a request', () => {
   const state = applyEdit(seedState(), { kind: 'vehicle', id: '', newId: 'V-TEST' }, values);
   assert.equal(state.vehicles.length, 6);
   assert.ok(solve(state).metrics.totalCU > 246);
-  assert.equal(removeRecord(state, 'vehicle', 'V-TEST'), true);
-  assert.equal(removeRecord(state, 'request', 'r-005'), true);
+  assert.equal(removeRecord(state, 'vehicle', 'V-TEST').record.id, 'V-TEST');
+  assert.equal(removeRecord(state, 'request', 'r-005').index, 4);
   assert.equal(state.requests.length, 9);
-  assert.equal(removeRecord(state, 'request', 'missing'), false);
+  assert.equal(removeRecord(state, 'request', 'missing'), null);
   assert.doesNotThrow(() => solve(state));
 });
 
@@ -226,4 +227,20 @@ test('filled requests are counted separately from units', () => {
   assert.equal(filled.all.total, 10);
   assert.equal(filled.all.filled, 10 - waitingRecipients(state, plan).length);
   assert.ok(filled.critical.filled < filled.critical.total);
+});
+
+test('undoing a removal puts the record back exactly where it was', () => {
+  const state = loadState(null).state;
+  const original = structuredClone(state);
+  for (const [kind, id] of [
+    ['request', 'r-005'],
+    ['vehicle', 'v-south'],
+  ]) {
+    const removal = removeRecord(state, kind, id);
+    assert.notDeepEqual(state, original);
+    assert.equal(restoreRecord(state, removal), true);
+    assert.deepEqual(state, original);
+    assert.equal(restoreRecord(state, removal), false);
+    assert.deepEqual(state, original);
+  }
 });

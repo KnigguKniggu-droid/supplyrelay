@@ -11,6 +11,7 @@ import {
   planCsv,
   plannedLines,
   removeRecord,
+  restoreRecord,
   strandedLines,
   toggleOutage,
   toggleVehicle,
@@ -69,6 +70,7 @@ let page = pageNames.includes(location.hash.slice(1)) ? location.hash.slice(1) :
   pendingCommitId = null,
   pendingLineId = null,
   pendingRemoval = null,
+  lastRemoval = null,
   showAllRequests = false,
   showAllIssues = false,
   routeObserver = null;
@@ -161,7 +163,15 @@ function pageHead(kicker, title, desc, actions = '') {
 function panelHead(title, sub, action = '') {
   return '<div class="panel-head"><div><h2>' + title + '</h2><p>' + sub + '</p></div>' + action + '</div>';
 }
-// Commitments are never reassigned, so say when one now sits on an offline vehicle.
+function removalNotice() {
+  if (!lastRemoval) return '';
+  return (
+    '<div class="insight removed" role="status"><div><b>' +
+    esc(lastRemoval.record.name) +
+    ' was removed.</b></div><div class="row-actions"><button type="button" class="button ghost" data-action="undo-removal"><span>Undo removal</span></button><button type="button" class="text-button" data-action="dismiss-removal">Dismiss</button></div></div>'
+  );
+}
+// Replanning never moves a commitment, so say when one now sits on an offline vehicle.
 function strandedNotice() {
   const lines = strandedLines(state);
   if (!lines.length) return '';
@@ -204,6 +214,7 @@ function render() {
     routeObserver = null;
   }
   $('#page').innerHTML =
+    removalNotice() +
     strandedNotice() +
     {
       studio: renderStudio,
@@ -1326,15 +1337,38 @@ document.addEventListener('click', (e) => {
     case 'remove-record':
       confirmRemoval(b.dataset.kind, id);
       break;
-    case 'remove-confirm':
-      if (pendingRemoval && removeRecord(state, pendingRemoval.kind, pendingRemoval.id)) {
+    case 'remove-confirm': {
+      const removal = pendingRemoval && removeRecord(state, pendingRemoval.kind, pendingRemoval.id);
+      if (removal) {
+        lastRemoval = removal;
         previous = null;
         shockMessage = '';
         persist();
         closeDialog();
         render();
+        $('[data-action="undo-removal"]')?.focus();
         notify('Removed. Plan recalculated.');
       }
+      break;
+    }
+    case 'undo-removal': {
+      const removal = lastRemoval;
+      lastRemoval = null;
+      const restored = removal && restoreRecord(state, removal);
+      if (restored) {
+        previous = null;
+        shockMessage = '';
+        persist();
+      }
+      render();
+      $('#page').focus();
+      if (restored) notify(removal.record.name + ' restored. Plan recalculated.');
+      break;
+    }
+    case 'dismiss-removal':
+      lastRemoval = null;
+      render();
+      $('#page').focus();
       break;
     case 'close-dialog':
       e.preventDefault();
@@ -1349,6 +1383,7 @@ document.addEventListener('click', (e) => {
     case 'reset-confirm':
       state = seedState();
       mode = 'priority';
+      lastRemoval = null;
       showAllRequests = false;
       showAllIssues = false;
       previous = null;

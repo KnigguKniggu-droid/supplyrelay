@@ -48,15 +48,27 @@ export function cancelDispatch(state, lineId) {
   return index < 0 ? null : state.committed.splice(index, 1)[0];
 }
 
-/** Removes a request or vehicle that no dispatched or delivered line depends on. */
+/**
+ * Removes a request or vehicle that no dispatched or delivered line depends on. Returns what
+ * restoreRecord needs to put it back, or null when there is no such record.
+ */
 export function removeRecord(state, kind, id) {
   const [list, key] = kind === 'request' ? ['requests', 'requestId'] : ['vehicles', 'vehicleId'];
   if (state.committed.some((line) => line[key] === id)) {
     throw Error(`This ${kind} has dispatched or delivered lines, so it cannot be removed.`);
   }
-  const before = state[list].length;
-  state[list] = state[list].filter((entry) => entry.id !== id);
-  return state[list].length < before;
+  const index = state[list].findIndex((entry) => entry.id === id);
+  if (index < 0) return null;
+  const [record] = state[list].splice(index, 1);
+  return { kind, index, record };
+}
+
+/** Puts a removed record back where it was. Returns false when it is already there. */
+export function restoreRecord(state, { kind, index, record }) {
+  const list = state[kind === 'request' ? 'requests' : 'vehicles'];
+  if (list.some((entry) => entry.id === record.id)) return false;
+  list.splice(index, 0, record);
+  return true;
 }
 
 /** How many requests get everything they asked for, overall and among critical ones. */
