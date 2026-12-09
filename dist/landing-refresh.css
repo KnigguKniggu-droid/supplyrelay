@@ -36,7 +36,13 @@ html[data-view=receiving-neighborhood] .stage{--stage-top:#e4e9e8;--stage-bot:#c
 .hero-heading{max-width:1400px}
 .hero-heading h1{font-size:clamp(43px,5.7vw,92px);letter-spacing:-.045em;line-height:1.02;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 .hero-heading>p{font-size:clamp(17px,1.5vw,22px);color:#2c3d36;text-shadow:0 0 10px rgba(236,233,224,.95),0 0 3px rgba(236,233,224,.9)}
-.hero-heading>p b{display:inline-block;background:rgba(252,251,246,.78);padding:0 .42em;border-radius:8px;box-shadow:0 1px 2px rgba(31,45,35,.14);color:var(--deep)}
+.hero-heading>p b{display:inline-block;background:linear-gradient(rgba(252,251,246,.78),rgba(252,251,246,.78)) left center/100% 100% no-repeat;padding:0 .42em;border-radius:8px;box-shadow:0 1px 2px rgba(31,45,35,.14);color:var(--deep)}
+/* One motion moment: the three hero figures are marked like a highlighter pass, once, after the page loads. */
+@media(prefers-reduced-motion:no-preference){
+  html[data-motion=on] .hero-heading>p b{background-size:0 100%;animation:chip-mark .7s cubic-bezier(.2,.7,.2,1) forwards}
+  html[data-motion=on] #hero-stock{animation-delay:.45s}html[data-motion=on] #hero-demand{animation-delay:.65s}html[data-motion=on] #hero-vehicles{animation-delay:.85s}
+}
+@keyframes chip-mark{to{background-size:100% 100%}}
 .scroll-cue{background:var(--forest);color:var(--on-forest);border:1px solid var(--forest);padding:12px 22px;font-size:15px}
 .scroll-cue:hover{background:var(--forest-hover);color:var(--on-forest);border-color:var(--forest-hover)}
 .scroll-cue::after{content:"\2193";margin-left:10px;font-weight:600}
