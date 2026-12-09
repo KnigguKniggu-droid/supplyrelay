@@ -339,3 +339,5 @@ body{font-synthesis:none}
 .text-button:hover{border-color:var(--accent)}
 .nav-item,.button{transition:background-color .18s,color .18s,border-color .18s}
 @media(prefers-reduced-motion:reduce){.nav-item,.button,.ops-stage{transition:none}}
+.skip-link{position:fixed;left:10px;top:10px;z-index:200;padding:10px 14px;background:#fffdf8;color:#1f3b30;border:2px solid #1f3b30;border-radius:4px;font-size:14px;font-weight:600;text-decoration:none;transform:translateY(-200%)}
+.skip-link:focus{transform:none}

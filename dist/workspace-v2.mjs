@@ -151,6 +151,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='edit-form')return;e.pre
 });
 $('#reset-demo').addEventListener('click',()=>openDialog('Reset demonstration?','<p>Replace local edits and dispatch records with the original fictional scenario. This only affects this browser.</p>','<div class="dialog-footer">'+button('Cancel','close-dialog','ghost')+button('Reset demo','reset-confirm','primary','reset')+'</div>'));
 $('#export-plan').addEventListener('click',exportPlan);
+$('.skip-link').addEventListener('click',e=>{e.preventDefault();$('#page').focus()});
 $('.brand').addEventListener('click',e=>{e.preventDefault();route('studio')});window.addEventListener('popstate',()=>route(pageNames.includes(location.hash.slice(1))?location.hash.slice(1):'studio',false));
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog'))closeDialog()});
 render();
