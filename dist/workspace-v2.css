@@ -31,7 +31,7 @@ svg { display:block }
 .sidebar nav { display:grid; gap:3px }
 .nav-item { min-height:44px; border:0; text-align:left; padding:8px 10px; gap:10px; display:flex; align-items:center; color:var(--nav-text); width:100%; background:none; border-radius:var(--radius); font-size:14px; font-weight:500 }
 .nav-item:hover { background:var(--nav-active); color:var(--surface) }
-.nav-item.active,.nav-item[aria-current] { color:var(--surface); background:var(--nav-active); box-shadow: inset 3px 0 0 var(--accent-light); font-weight:650 }
+.nav-item.active,.nav-item[aria-current] { color:var(--surface); background:var(--nav-active); box-shadow: inset 0 0 0 1px var(--accent-light); font-weight:650 }
 .nav-item .nav-count { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums }
 .side-bottom { margin-top:auto; padding-top:20px }
 .side-bottom p { color:var(--nav-text); font-size:12px; padding:0 10px 12px }
