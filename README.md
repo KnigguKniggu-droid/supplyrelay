@@ -102,18 +102,18 @@ The urgency-aware policy improves critical coverage by 70.3 percentage points in
 
 - Source repository: https://github.com/KnigguKniggu-droid/supplyrelay
 
-This repository holds build v27. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
+This repository holds build v28. Every push to `main` that passes the tests publishes `dist/` to GitHub Pages.
 
 - Live site (landing and story): https://kniggukniggu-droid.github.io/supplyrelay/
 - Allocation workspace: https://kniggukniggu-droid.github.io/supplyrelay/workspace.html
 
 ## Assets and provenance
 
-The crate, the three district renders and the workspace screenshot are original generated illustrations of a fictional place, not photographs. Fonts are Noto Serif (SIL OFL 1.1) and Open Sans (Apache 2.0) subsets, and scrolling uses Lenis (MIT). Details and license files are in [`ASSET-PROVENANCE.md`](ASSET-PROVENANCE.md), `dist/fonts/` and `dist/vendor/`. No third-party template, image, video or branding is included.
+The crate and the three district renders are original generated illustrations of a fictional place, not photographs. The workspace preview is a capture of the app running on the sample data. Fonts are Noto Serif (SIL OFL 1.1) and Open Sans (Apache 2.0) subsets, and scrolling uses Lenis (MIT). Details and license files are in [`ASSET-PROVENANCE.md`](ASSET-PROVENANCE.md), `dist/fonts/` and `dist/vendor/`. No third-party template, image, video or branding is included.
 
-## License and contributing
+## Contributing and reuse
 
-The source code is released under the [MIT License](LICENSE). The generated artwork in `dist/film/` and `dist/workspace-preview.webp` is not covered by that license; ask before reusing it.
+No open-source license has been chosen yet, so all rights are reserved until one is added. Ask before reusing the code or the generated artwork in `dist/film/`.
 
 Contributions are welcome in small, reviewable pieces. Keep the static architecture, run `npm run check` and `npm test` before opening a pull request, and check any change to the interface in a browser at about 1280 and 390 pixels wide. Please do not add real personal data to the sample scenario.
 
