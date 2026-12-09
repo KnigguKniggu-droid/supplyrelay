@@ -56,7 +56,10 @@ function update(p){
  const heroFade=1-ramp(p,.085,.11),explodedFade=ramp(p,.115,.14)*(1-ramp(p,.275,.30));
  const fades=[heroFade,ramp(p,.325,.35)*(1-ramp(p,.485,.51)),ramp(p,.565,.59)*(1-ramp(p,.715,.74)),ramp(p,.825,.85)];
  step=p<.30?0:p<.53?1:p<.765?2:3;
- chapters.forEach((ch,i)=>{const a=fades[i];ch.style.opacity=a.toFixed(4);ch.style.visibility=a>.006?'visible':'hidden';ch.style.transform='translate3d(0,'+((1-a)*(i===0?-12:14))+'px,0)';ch.inert=a<.59;ch.setAttribute('aria-hidden',String(a<.59));});
+ // The hub and neighborhood headlines sit above the artwork, so they stay up through the camera travel.
+ // Their data panels sit where the photo passes, so each panel keeps the shorter fade.
+ const textFades=[fades[0],fades[1],ramp(p,.54,.565)*(1-ramp(p,.74,.762)),ramp(p,.768,.79)];
+ chapters.forEach((ch,i)=>{const a=textFades[i],panel=ch.querySelector('.data-panel');if(panel){const b=fades[i];panel.style.opacity=b.toFixed(4);panel.style.visibility=b>.006?'':'hidden';panel.inert=b<.59;panel.setAttribute('aria-hidden',String(b<.59));}ch.style.opacity=a.toFixed(4);ch.style.visibility=a>.006?'visible':'hidden';ch.style.transform='translate3d(0,'+((1-a)*(i===0?-12:14))+'px,0)';ch.inert=a<.59;ch.setAttribute('aria-hidden',String(a<.59));});
  explodedHeading.style.opacity=explodedFade.toFixed(4);explodedHeading.style.transform='translateY('+((1-explodedFade)*12)+'px)';explodedHeading.setAttribute('aria-hidden',String(explodedFade<.59));
  const flowFade=ramp(p,.145,.20)*(1-ramp(p,.235,.29));deliveryFlow.hidden=flowFade<.005;deliveryFlow.style.opacity=flowFade.toFixed(3);deliveryFlow.inert=flowFade<.60;deliveryFlow.setAttribute('aria-hidden',String(flowFade<.60));
  tilt.hidden=step===0||fades[step]<.6;status.hidden=step!==3||!outage||fades[3]<.6;scene.classList.toggle('is-detail',step>0);
@@ -71,7 +74,7 @@ function kick(){if(!raf&&!paused&&!document.hidden)raf=requestAnimationFrame(tic
 function staticMode(next,keep=true){const n=paused?Math.max(0,chapters.findIndex(c=>c.getBoundingClientRect().top>=-c.offsetHeight*.5)):step;
  paused=next;root.dataset.motion=next?'paused':'on';toggle.setAttribute('aria-pressed',String(next));toggle.querySelector('span').textContent=next?'Resume motion':'Pause motion';toggle.title=next?'Resume photographic motion':'Pause photographic motion';toggle.querySelector('path').setAttribute('d',next?'M9 5v14l11-7Z':'M9 5v14M15 5v14');
  toggle.hidden=compact.matches;
- if(next){deliveryFlow.hidden=false;deliveryFlow.inert=false;deliveryFlow.setAttribute('aria-hidden','false');explodedHeading.setAttribute('aria-hidden','false');stopLenis();if(raf)cancelAnimationFrame(raf);raf=0;chapters.forEach(c=>{c.inert=false;c.removeAttribute('aria-hidden')});if(keep)go(labels[n],true)}
+ if(next){deliveryFlow.hidden=false;deliveryFlow.inert=false;deliveryFlow.setAttribute('aria-hidden','false');explodedHeading.setAttribute('aria-hidden','false');stopLenis();if(raf)cancelAnimationFrame(raf);raf=0;chapters.forEach(c=>{c.inert=false;c.removeAttribute('aria-hidden')});story.querySelectorAll('.chapter .data-panel').forEach(el=>{el.style.opacity=el.style.visibility='';el.inert=false;el.removeAttribute('aria-hidden')});if(keep)go(labels[n],true)}
  else{root.dataset.photoReady='true';startLenis();dirty=true;lastP=-1;if(keep)go(labels[n],true);kick();}
 }
 toggle.addEventListener('click',()=>{manuallyPaused=!paused;preferenceOverride=manuallyPaused;staticMode(manuallyPaused||compact.matches)});motion.addEventListener('change',()=>{preferenceOverride=null;staticMode(manuallyPaused||motion.matches||compact.matches)});compact.addEventListener('change',()=>staticMode(manuallyPaused||(preferenceOverride??motion.matches)||compact.matches));
